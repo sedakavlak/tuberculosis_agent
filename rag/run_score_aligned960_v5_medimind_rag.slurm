@@ -11,7 +11,7 @@
 
 mkdir -p /home/skavlak/finetuning/logs
 PYTHON=/home/skavlak/venv/bin/python3
-SCRIPT=/home/skavlak/finetuning/data_prep/score_explanations.py
+SCRIPT=/home/skavlak/finetuning/5_evaluation/3_scoring/score_explanations.py
 MCQ=/uss/skavlak/version_3/aligned_mcq_eval_scaled.jsonl
 OUT_DIR=/uss/skavlak/version_3/eval_results
 

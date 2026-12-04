@@ -8,6 +8,10 @@ inline HTML/JS, no separate template files, no new frontend framework.
 Usage (on the cluster; tunnel the port with `ssh -L 8891:localhost:8891 <host>`):
     python chat_ui.py
     python chat_ui.py --host 0.0.0.0   # let labmates connect directly
+    python chat_ui.py --no-rag         # SFT-3 alone, no retrieval (the public demo config)
+
+For anything reachable off the lab network, set --auth-user/--auth-pass (or
+$TB_UI_USER/$TB_UI_PASS) to put the page behind HTTP Basic Auth.
 
 Defaults to the same model as chat_rag.py (v5 SFT-Instruct-100k, the best
 standalone condition so far). Generation is serialized behind a lock since
@@ -15,16 +19,36 @@ one 8B model instance can't safely serve two concurrent .generate() calls.
 """
 
 import argparse
+import os
+import secrets
 import threading
 
 from flask import Flask, Response, jsonify, request
 
-from rag_pipeline import load_generator, load_vectorstore, query_rag
+from rag_pipeline import load_generator, load_vectorstore, query_direct, query_rag
 from chat_rag import DEFAULT_MODEL, DEFAULT_ADAPTER
 
 app = Flask(__name__)
 GEN_LOCK = threading.Lock()
 ARGS = None
+
+
+@app.before_request
+def _check_auth():
+    if not (ARGS.auth_user and ARGS.auth_pass):
+        return None  # auth not configured - open access (e.g. LAN-only use)
+    auth = request.authorization
+    valid = (
+        auth
+        and secrets.compare_digest(auth.username, ARGS.auth_user)
+        and secrets.compare_digest(auth.password, ARGS.auth_pass)
+    )
+    if not valid:
+        return Response(
+            "Login required.", 401,
+            {"WWW-Authenticate": 'Basic realm="TB Research Assistant"'},
+        )
+    return None
 
 PAGE = r"""<!doctype html>
 <html><head><meta charset="utf-8"><title>TB Research Assistant</title>
@@ -109,7 +133,7 @@ PAGE = r"""<!doctype html>
   <header>
     <div class="tag">retrieval-augmented · online</div>
     <h1>TB Research Assistant</h1>
-    <div class="sub">corpus: <b>__N_CHUNKS__</b> indexed passages &nbsp;·&nbsp; model: <b>__MODEL_LABEL__</b></div>
+    <div class="sub">__SUBHEADER__</div>
   </header>
   <div id="chat"></div>
   <div id="bar"><div id="barInner">
@@ -193,9 +217,13 @@ def _model_label() -> str:
 
 @app.route("/")
 def index():
-    vs = load_vectorstore()
-    n_chunks = vs._collection.count()
-    page = PAGE.replace("__N_CHUNKS__", f"{n_chunks:,}").replace("__MODEL_LABEL__", _model_label())
+    if ARGS.no_rag:
+        sub = f"model: <b>{_model_label()}</b> &nbsp;·&nbsp; no retrieval (answers from the model alone)"
+    else:
+        vs = load_vectorstore()
+        n_chunks = vs._collection.count()
+        sub = f"corpus: <b>{n_chunks:,}</b> indexed passages &nbsp;·&nbsp; model: <b>{_model_label()}</b>"
+    page = PAGE.replace("__SUBHEADER__", sub)
     return Response(page, mimetype="text/html")
 
 
@@ -205,6 +233,17 @@ def api_ask():
     question = (data.get("question") or "").strip()
     if not question:
         return jsonify({"error": "empty question"}), 400
+
+    if ARGS.no_rag:
+        with GEN_LOCK:
+            answer = query_direct(
+                question,
+                model_path=ARGS.model,
+                tokenizer_path=ARGS.tokenizer,
+                adapter_path=ARGS.adapter,
+                max_new_tokens=ARGS.max_new_tokens,
+            )
+        return jsonify({"answer": answer, "sources": []})
 
     with GEN_LOCK:
         answer, retrieved = query_rag(
@@ -237,16 +276,31 @@ def main():
     parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8891)
+    parser.add_argument("--no-rag", action="store_true",
+                         help="Skip retrieval entirely - answer from the fine-tuned model alone.")
+    parser.add_argument("--auth-user", default=os.environ.get("TB_UI_USER"),
+                         help="HTTP Basic Auth username (also via $TB_UI_USER). "
+                              "Leave both user and pass unset to disable auth (LAN-only use).")
+    parser.add_argument("--auth-pass", default=os.environ.get("TB_UI_PASS"),
+                         help="HTTP Basic Auth password (also via $TB_UI_PASS).")
     ARGS = parser.parse_args()
 
-    print("Loading vectorstore and generator (this happens once at startup)...")
-    load_vectorstore()
+    if bool(ARGS.auth_user) != bool(ARGS.auth_pass):
+        parser.error("--auth-user and --auth-pass must be set together")
+
+    print("Loading generator (this happens once at startup)...")
+    if not ARGS.no_rag:
+        load_vectorstore()
     load_generator(ARGS.model, ARGS.tokenizer, ARGS.adapter)
     if ARGS.adapter:
         print(f"Adapter loaded on top of {ARGS.model}: {ARGS.adapter}")
     else:
         print(f"No adapter - running base {ARGS.model} with no fine-tuning.")
     print(f"Ready. Visit http://{ARGS.host}:{ARGS.port} (tunnel with: ssh -L {ARGS.port}:localhost:{ARGS.port} <host>)")
+    if ARGS.auth_user:
+        print(f"HTTP Basic Auth enabled (user: {ARGS.auth_user})")
+    else:
+        print("No auth configured - anyone who can reach this host/port can use it.")
 
     app.run(host=ARGS.host, port=ARGS.port, debug=False, threaded=True)
 

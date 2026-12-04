@@ -123,6 +123,7 @@ def build_index() -> None:
                 embedding=embeddings,
                 persist_directory=str(CHROMA_PERSIST_DIR),
                 collection_name=COLLECTION_NAME,
+                collection_metadata={"hnsw:space": "cosine"},
             )
         else:
             vectorstore.add_documents(batch)

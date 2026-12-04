@@ -246,32 +246,29 @@ MCQ eval set: 800 questions, exactly balanced across 4 cognitive levels (200 eac
 
 ## Folder structure
 
+One folder per pipeline step, in order. Superseded scripts, old corpora and most logs are in `archive/` (gitignored, kept locally).
+
 ```
 finetuning/
-  8b/                      — all 8B SLURM scripts: Run 1 (full-parameter), Run 2/3/4 (QLoRA),
-                             plus auto-resubmit/launch chains (launch_run3_*, launch_run4_chain.sh)
-  8b_small_batch/          — Marek et al. batch-size ablation, built, never run
-  70b/                     — 70B SLURM scripts (QLoRA)
-  eval/                    — early/misc eval SLURM scripts
-  data_prep/               — corpus, generation, seeds, eval pipeline, seed-audit scripts
-    fetch_europmc_batch.py      — main literature fetch (Run 2), TITLE/ABSTRACT-restricted + retraction filter
-    fetch_postcutoff_papers.py  — Run 3/4's contamination-controlled fetch (post-Dec-2023-cutoff only)
-    generate_training_data.py  — SFT generation, category-balanced; SEED_PATH fixed to seeds.json
-    evaluate_emcqa.py / score_explanations.py — eval pipeline (inference, then GPT-4o judge)
-    generate_mcq.py             — builds the MCQ eval set from held-out corpus chunks
-    seeds.json                  — active seed pool (50), audited this session
-    seeds_quarantine.json       — 9 quarantined seeds, with reasons
-    apply_seed_fixes*.py        — the 4 seed-audit fix-batch scripts (one-off, not a repeatable pipeline)
-    run_eyeball_generation.slurm / run_eyeball_compare.py — the held-out qualitative comparison (Run 4 diagnosis)
-  refs/                    — reference papers/PDFs
-  figures/                 — generated plots
-  train_cpt.py             — supports --bits/--lora-rank (QLoRA, added for Run 3) and full-parameter FSDP
-  train_sft.py             — supports --bits/--lora-rank (QLoRA) and --adam-beta1/--adam-beta2/--lr-scheduler-type
-  mtubercolosis/           — old proteomics corpus (v1/v2, keep for reference, gitignored — too large/raw for git)
-/uss/skavlak/tb_corpus_v3/       — v3 corpus + raw papers, all large files (Run 1 + Run 2)
-/uss/skavlak/tb_corpus_v3_extra/ — Run 2 newly-fetched papers, already merged into corpus_v3_train.jsonl
-/uss/skavlak/version_3/          — Run 3/4 corpus + raw papers + SFT data + eval results (current main pipeline)
+  1_fetch/               fetch_pmc*.py (v1), fetch_europmc_batch.py, fetch_postcutoff_papers.py
+  2_chunk_clean_split/   extract_corpus.py (chunking), filter_corpus_quality.py, split_corpus.py (train/eval split)
+  3_sft_data/            generate_training_data.py, seeds.json (+ quarantine), run_generation_run4*.slurm
+  4_training/
+    train_cpt.py, train_sft.py, merge_cpt_adapter.py
+    merge_configs/       mergekit SLERP YAMLs
+    slurm/cpt|merge|sft|cpt_sft/
+  5_evaluation/
+    1_build_mcq/         generate_mcq.py, generate_aligned_mcq.py, build_aligned_mcq_from_held_out.py
+    2_inference/         evaluate_emcqa.py, evaluate_emcqa_logprob.py + eval SLURM jobs
+    3_scoring/           score_explanations.py (GPT-4o judge), pairwise_judge.py + scoring SLURM jobs
+    4_stats/             significance tests, level breakdowns, results/
+  rag/                   index builders, pipelines, RAG evals, chat_ui.py
+  run_chains/            unattended launch/watch/auto-resubmit chains spanning the steps above
+  refs/, figures/, thesis/, logs/
+  archive/               Run 1-3 scripts, 70B-era files, old corpus (mtubercolosis/), MIWV, one-off audits
 ```
+
+Notes: MIWV scripts (`select_data_miwv.py`, `reselect_miwv.py`) were moved to `archive/data_prep/`; they were only used in Run 1 and are not part of the final results. `70b/` was deleted (still in git history).
 
 ## MIWV Data Selection
 

@@ -32,3 +32,6 @@ scratch/
 /pipeline_map.html
 /sft_data_sample.txt
 /thesis.zip
+
+# Files moved out of the main tree during the reorganisation (kept locally)
+archive/

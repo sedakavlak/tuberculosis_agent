@@ -20,7 +20,7 @@ n=$(wc -l < "$RAW")
 echo "merged $n lines into $RAW"
 
 echo "=== scoring with GPT-4o ==="
-$PYTHON /home/skavlak/finetuning/data_prep/score_explanations.py \
+$PYTHON /home/skavlak/finetuning/5_evaluation/3_scoring/score_explanations.py \
     --mcq "/uss/skavlak/version_3/mcq_eval.jsonl" \
     --results "$RAW" \
     --out "$SCORED" \

@@ -2,7 +2,7 @@
 # Wait for the SFT+RAG aligned-960 eval to finish, then submit GPT-4o scoring
 # (Batch API, via score_explanations.py) automatically.
 
-cd /home/skavlak/finetuning/data_prep
+cd /home/skavlak/finetuning/5_evaluation/3_scoring
 LOGFILE=/home/skavlak/finetuning/logs/watch_rag_eval_chain.log
 POLL_SECONDS=300
 OUT=/uss/skavlak/version_3/eval_results/aligned960_v5_sft_instruct_100k_rag.jsonl
@@ -21,7 +21,7 @@ while true; do
         echo "$(date) EVAL FAILED, see $latest_log. Resubmitting (resumable via --resume)." >> "$LOGFILE"
         cd /home/skavlak/finetuning/rag
         sbatch run_eval_aligned960_rag.slurm >> "$LOGFILE" 2>&1
-        cd /home/skavlak/finetuning/data_prep
+        cd /home/skavlak/finetuning/5_evaluation/3_scoring
     fi
     sleep "$POLL_SECONDS"
 done

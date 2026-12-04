@@ -1,0 +1,953 @@
+% Template for PLoS (Version 3.8 Apr 2026), reformatted:
+%   - Blocksatz (justified text), Zeilenabstand 1,5, Schriftgroesse 11 pt (Ueberschriften unveraendert)
+%   - Tabellen/Abbildungen behalten ihre bisherige Schrift (10 pt, einfacher Zeilenabstand, linksbuendig)
+%   - The long PLOS boilerplate comment block was removed; keep the original template if you submit to PLOS.
+%   - Compile with: pdflatex / latexmk (BibTeX with plos2025.bst)
+
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Encoding, language ----------
+\usepackage[T1]{fontenc}
+\usepackage[ngerman,main=english]{babel}   % German hyphenation for the Zusammenfassung
+
+% ---------- Page layout (ONE geometry call only) ----------
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,footskip=1.2cm]{geometry}
+\usepackage{pdflscape}   % landscape environment (used for the related-works table)
+
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% amsmath and amssymb packages, useful for mathematical formulas and symbols
+\usepackage{amsmath,amssymb}
+
+% Use adjustwidth environment to exceed column width
+\usepackage{changepage}
+
+% textcomp package and marvosym package for additional characters
+\usepackage{textcomp,marvosym}
+
+% cite package, to clean up citations in the main text. Do not remove.
+\usepackage{cite}
+
+% Use nameref to cite supporting information files
+\usepackage{nameref,hyperref}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage{ragged2e}    % provides \RaggedRight used in the longtable
+\usepackage{listings}
+
+% line numbers
+\usepackage[right]{lineno}
+
+% ligatures disabled
+\usepackage[nopatch=eqnum]{microtype}
+\DisableLigatures[f]{encoding = *, family = * }
+
+% color can be used to apply background shading to table cells only
+\usepackage[table]{xcolor}
+
+% create "+" rule type for thick vertical lines
+\newcolumntype{+}{!{\vrule width 2pt}}
+% create \thickcline for thick horizontal lines of variable length
+\newlength\savedwidth
+\newcommand\thickcline[1]{%
+  \noalign{\global\savedwidth\arrayrulewidth\global\arrayrulewidth 2pt}%
+  \cline{#1}%
+  \noalign{\vskip\arrayrulewidth}%
+  \noalign{\global\arrayrulewidth\savedwidth}%
+}
+% \thickhline command for thick horizontal lines that span the table
+\newcommand\thickhline{\noalign{\global\savedwidth\arrayrulewidth\global\arrayrulewidth 2pt}%
+\hline
+\noalign{\global\arrayrulewidth\savedwidth}}
+
+% ---------- Body text: Blocksatz, Zeilenabstand 1,5 ----------
+\usepackage{setspace}
+\onehalfspacing                      % true 1.5 line spacing (setspace corrects for LaTeX's 1.2 factor)
+\usepackage{etoolbox}
+\setcounter{tocdepth}{2}
+
+% Paragraphs: no indent, small gap (replaces the old \newline\newline hacks)
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{8pt plus 2pt minus 1pt}
+% Helps TeX justify text without overfull lines
+\setlength{\emergencystretch}{3em}
+
+% Keep the original look inside floats: single spacing, 10pt base, ragged-right
+\AtBeginEnvironment{table}{%
+  \singlespacing
+  \fontsize{10}{12}\selectfont
+  \renewcommand{\small}{\fontsize{9}{11}\selectfont}%
+  \raggedright
+}
+\AtBeginEnvironment{figure}{%
+  \singlespacing
+  \fontsize{10}{12}\selectfont
+  \renewcommand{\small}{\fontsize{9}{11}\selectfont}%
+  \raggedright
+}
+
+% Bold the 'Figure #' in the caption and separate it from the title/caption with a period
+% Captions will be left justified
+\usepackage[aboveskip=1pt,labelfont=bf,labelsep=period,justification=raggedright,singlelinecheck=off]{caption}
+\renewcommand{\figurename}{Fig}
+
+% Please use the included `plos2025.bst` as your BibTeX style
+\bibliographystyle{plos2025}
+
+% Remove brackets from numbering in List of References
+\makeatletter
+\renewcommand{\@biblabel}[1]{\quad#1.}
+\makeatother
+
+% Header and Footer
+\usepackage{lastpage,fancyhdr,graphicx}
+\usepackage{epstopdf}
+\usepackage{float}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\rfoot{\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrule}{\hrule height 2pt \vspace{2mm}}
+\lfoot{\today}
+
+%% Include all user-defined macros below
+\newcommand{\lorem}{\textbf{LOREM}}
+\newcommand{\ipsum}{\textbf{IPSUM}}
+%% END MACROS SECTION
+
+
+\begin{document}
+\vspace*{0.2in}
+
+% Title must be 250 characters or less.
+\begin{flushleft}
+{\Large
+\textbf{Llama-3.1-TB - A Tuberculosis Research Assistant from Open-Weight Language Models: Continued Pre-training and Fine-Tuning on Domain Literature} 
+}
+\newline
+% Insert author names, affiliations and corresponding author email (do not include titles, positions, or degrees).
+\\
+Seda Kavlak
+% Insert additional author notes using the symbols described below. Insert symbol callouts after author names as necessary.
+% Remove or comment out the symbols in the byline and the author notes below if they aren't used.
+
+% Current address notes
+University of Potsdam, MSC Bioinformatics % change symbol to "\textcurrency a" if more than one current address note
+
+\end{flushleft}
+
+% Please keep the abstract below 300 words
+\section*{Abstract}
+Tuberculosis (TB) remains a major global health challenge, while the growing volume of scientific literature makes it increasingly difficult for researchers to efficiently identify and synthesize relevant knowledge. Large language models (LLMs) offer a promising approach to addressing this challenge by facilitating access to scientific information and supporting its interpretation. This thesis investigates the development of a domain-adapted LLM to support tuberculosis research, with a particular focus on \textit{Mycobacterium tuberculosis}.
+
+Using Llama-3.1-8B-Instruct as the base model, several domain-adaptation strategies were investigated, including continued pre-training (CPT), supervised fine-tuning (SFT), model merging, and retrieval-augmented generation (RAG). A domain-specific corpus of scientific publications was constructed and used for model adaptation, synthetic instruction generation, and knowledge retrieval. The resulting model configurations were evaluated on tasks involving scientific interpretation, experimental analysis, and factual knowledge recall.
+
+The results demonstrate that SFT achieved the best overall performance, improving answer accuracy and response quality compared with the original model. In contrast, CPT and its combination with SFT provided no significant additional improvements, while RAG reduced performance on the primary evaluation tasks.
+
+Overall, these findings demonstrate the potential of domain-adapted LLMs to support tuberculosis research by assisting researchers in interpreting experimental results, exploring biological mechanisms, and navigating complex scientific information.
+
+\section*{Zusammenfassung}
+\begin{otherlanguage}{ngerman}
+Tuberkulose (TB) stellt nach wie vor eine große Herausforderung für die globale Gesundheit dar. Gleichzeitig erschwert die stetig wachsende Menge wissenschaftlicher Literatur es Forschenden zunehmend, relevante Erkenntnisse effizient zu identifizieren und zusammenzuführen. Große Sprachmodelle (Large Language Models, LLMs) bieten einen vielversprechenden Ansatz, um dieser Herausforderung zu begegnen, indem sie den Zugang zu wissenschaftlichen Informationen erleichtern und deren Interpretation unterstützen. Diese Arbeit untersucht die Entwicklung eines domänenspezifisch angepassten LLMs zur Unterstützung der Tuberkuloseforschung, mit besonderem Schwerpunkt auf \textit{Mycobacterium tuberculosis}.
+
+Ausgehend von Llama-3.1-8B-Instruct als Basismodell wurden verschiedene Strategien zur Domänenanpassung untersucht, darunter kontinuierliches Vortraining (Continued Pre-Training, CPT), überwachtes Fine-Tuning (Supervised Fine-Tuning, SFT), Modellfusion (Model Merging) und abrufgestützte Textgenerierung (Retrieval-Augmented Generation, RAG). Hierzu wurde ein domänenspezifischer Korpus wissenschaftlicher Publikationen erstellt und für die Modellanpassung, die Generierung synthetischer Instruktionsdaten sowie den Wissensabruf verwendet. Die resultierenden Modellkonfigurationen wurden anhand von Aufgaben zur wissenschaftlichen Interpretation, zur Analyse experimenteller Ergebnisse und zum Abruf von Faktenwissen evaluiert.
+
+Die Ergebnisse zeigen, dass SFT insgesamt die beste Leistung erzielte und sowohl die Antwortgenauigkeit als auch die Qualität der generierten Antworten im Vergleich zum ursprünglichen Modell verbesserte. Im Gegensatz dazu führten CPT und dessen Kombination mit SFT zu keinen signifikanten zusätzlichen Verbesserungen, während RAG die Leistung bei den primären Evaluationsaufgaben verringerte.
+
+Insgesamt verdeutlichen diese Ergebnisse das Potenzial domänenspezifisch angepasster LLMs zur Unterstützung der Tuberkuloseforschung, indem sie Forschenden bei der Interpretation experimenteller Ergebnisse, der Untersuchung biologischer Mechanismen und der Erschließung komplexer wissenschaftlicher Informationen helfen können.
+\end{otherlanguage}
+
+\clearpage
+Hiermit versichere ich, Seda Kavlak, dass ich die Masterarbeit mit dem Titel "A Tuberculosis Research Assistant from Open-Weight Language Models: Continued Pre-training and Fine-Tuning on Domain Literature" selbstständig angefertigt habe. Alle Stellen der Arbeit, die ich aus anderen Quellen und Hilfsmitteln dem Wortlaut oder dem Sinne nach entnommen habe,
+sind kenntlich gemacht und im Quellen- und Literaturverzeichnis aufgeführt. Weiterhin versichere ich,
+dass weder ich noch andere diese Arbeit weder in der vorliegenden noch in einer mehr oder weniger
+abgewandelten Form als Leistungsnachweis bereits verwendet haben oder noch verwenden werden.
+
+\clearpage
+
+% ---------- List of abbreviations ----------
+\section*{List of Abbreviations}
+{\singlespacing
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{@{}p{2.8cm}p{\dimexpr\linewidth-2.8cm-2\tabcolsep\relax}@{}}
+\textbf{AI}      & Artificial Intelligence \\
+\textbf{ALM}     & Autoregressive Language Modeling \\
+\textbf{API}     & Application Programming Interface \\
+\textbf{BM25}    & Best Matching 25 (lexical ranking function) \\
+\textbf{CPT}     & Continued Pre-Training \\
+\textbf{DARE}    & Drop And REscale (model-merging method) \\
+\textbf{DNA}     & Deoxyribonucleic Acid \\
+\textbf{DR-TB}   & Drug-Resistant Tuberculosis \\
+\textbf{e-MCQA}  & Explanation Multiple-Choice Question Answering \\
+\textbf{Eis}     & Enhanced Intracellular Survival protein \\
+\textbf{FAISS}   & Facebook AI Similarity Search \\
+\textbf{FFN}     & Feed-Forward Network \\
+\textbf{FSDP}    & Fully Sharded Data Parallelism \\
+\textbf{GPT}     & Generative Pre-trained Transformer \\
+\textbf{GPU}     & Graphics Processing Unit \\
+\textbf{HNSW}    & Hierarchical Navigable Small World \\
+\textbf{JATS}    & Journal Article Tag Suite \\
+\textbf{LLM}     & Large Language Model \\
+\textbf{LoRA}    & Low-Rank Adaptation \\
+\textbf{LR}      & Learning Rate \\
+\textbf{M.TBC}   & \textit{Mycobacterium tuberculosis} complex \\
+\textbf{MCQA}    & Multiple-Choice Question Answering \\
+\textbf{MDR-TB}  & Multidrug-Resistant Tuberculosis \\
+\textbf{ML}      & Machine Learning \\
+\textbf{MLP}     & Multilayer Perceptron \\
+\textbf{MMLU}    & Massive Multitask Language Understanding \\
+\textbf{Mtb}     & \textit{Mycobacterium tuberculosis} \\
+\textbf{NCBI}    & National Center for Biotechnology Information \\
+\textbf{NER}     & Named Entity Recognition \\
+\textbf{NF4}     & 4-bit NormalFloat \\
+\textbf{NLP}     & Natural Language Processing \\
+\textbf{PBP}     & Penicillin-Binding Protein \\
+\textbf{PDF}     & Portable Document Format \\
+\textbf{PMC}     & PubMed Central \\
+\textbf{QA}      & Question Answering \\
+\textbf{QLoRA}   & Quantized Low-Rank Adaptation \\
+\textbf{RAG}     & Retrieval-Augmented Generation \\
+\textbf{RNA}     & Ribonucleic Acid \\
+\textbf{RRDR}    & Rifampicin Resistance-Determining Region \\
+\textbf{SDG}     & Sustainable Development Goals \\
+\textbf{SFT}     & Supervised Fine-Tuning \\
+\textbf{SLERP}   & Spherical Linear Interpolation \\
+\textbf{TB}      & Tuberculosis \\
+\textbf{TIES}    & TrIm, Elect Sign \& Merge (model-merging method) \\
+\textbf{UN}      & United Nations \\
+\textbf{WHO}     & World Health Organization \\
+\textbf{XML}     & Extensible Markup Language \\
+\end{longtable}
+}
+\clearpage
+
+% ---------- Table of contents ----------
+{\singlespacing
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+}
+\clearpage
+
+% ---------- List of tables and list of figures ----------
+{\singlespacing
+\listoftables
+\vspace{1.5em}
+\listoffigures
+}
+\clearpage
+
+% Use "Eq" instead of "Equation" for equation citations.
+\section*{Introduction}\addcontentsline{toc}{section}{Introduction}
+With 10.8 million new cases and 1.25 million deaths globally in 2023, tuberculosis (TB) remains the deadliest infectious disease \cite{Warner2025MTBBiology}. Despite decades of research, available therapies remain prolonged and toxic, and their effectiveness is increasingly undermined by drug resistance \cite{Nimmo2022Evolution, Goig2025}. Drug-resistant TB (DR-TB) develops through a combination of treatment-related factors, bacterial cell-wall properties, genetic mutations, persister cells, and interactions between mutations, making DR-TB difficult to treat and control \cite{microorganisms11092277}. This molecular complexity of the tuberculosis-causing bacterium \textit{Mycobacterium tuberculosis} (Mtb) generates large amounts of heterogeneous information, and valuable knowledge about Mtb remains scattered throughout the literature \cite{Jinich2025, PENG2026143, Dai2019, Lose2020, 10.1093/nar/gkn652}. This makes it particularly difficult for researchers to extract, synthesize, and interpret relevant information.
+
+Machine Learning (ML) and Artificial Intelligence (AI) in drug discovery and development are already widely established \cite{ddc3010009}. Currently, all phases of drug discovery and development use ML algorithms and software. However, they are mainly limited to prediction and classification tasks. As generative AI has emerged as a tool that harnesses anthropomorphic knowledge and provides solutions to complex challenges, its benefits can be used to accelerate biomedical research even further \cite{ddc3010009}. Large Language Models (LLMs) are transformer-based neural networks with parameter counts in the billions or more \cite{Zhao2026}. They are trained on vast amounts of data which leads to LLMs acquiring versatile, transferable skills applicable to a broad spectrum of real-world scenarios. Using autoregression, these trained models predict and assemble sequences of words that are most likely to follow a given input \cite{ANISUZZAMAN2025100184}. This seemingly simple process enables LLMs to produce coherent and relevant sentences and answer questions or summarize data. Given these capabilities, LLMs can help researchers synthesize relevant information by compressing large amounts of heterogeneous information into one place and making it queryable through natural language \cite{10.1007/978-3-032-23684-5_23, JARRAHI202387, ANISUZZAMAN2025100184}. To further enhance an LLM's ability to perform specific tasks or operate within a particular domain, the general purpose model can be adapted to a specific domain or task. Fine-tuning involves further training the model on a smaller domain-specific dataset and updating its parameters to improve performance on the target task or domain \cite{ICLR2026_4e447acb, ANISUZZAMAN2025100184}. This enriches the model with domain knowledge and yields performance gains on domain-specific tasks \cite{ICLR2026_4e447acb}. Additionally, Retrieval Augmented Generation (RAG) can be utilized to enhance the domain-adapted LLMs capabilities even further \cite{medimind, khosa2026developmentpreliminaryevaluationdomainspecific}.
+
+This master's thesis aims to develop a domain-adapted LLM that serves as a research assistant for tuberculosis researchers, with a particular focus on \textit{Mycobacterium tuberculosis}. The proposed assistant is intended to support researchers in understanding and interpreting complex biological data, analysing computational workflows, critically evaluating experimental results, and exploring potential explanations for observed findings. To achieve this, different approaches to domain adaptation and knowledge integration, including continued pre-training, instruction tuning, model-merging and retrieval-augmented generation, are investigated. Ultimately, the goal is to support scientific experts in their research by facilitating knowledge discovery, promoting critical scientific inquiry, and contributing to the acceleration of tuberculosis research.
+
+%For these reasons, only two new drugs have been approved by the U.S. Food and Drug Administration (FDA) for the treatment of tuberculosis over the past 50 years \cite{Yuan2021TBMOA}.
+
+%Currently, all phases of drug discovery and development use machine learning (ML) algorithms and software \cite{ddc3010009}. Methods like support vector machines to classify cancer drug targets or prediction of chemical compounds using ML algorithms are already well established \cite{Jeon2014, Riniker2014}. However, as generative AI has emerged as a tool that harnesses anthropomorphic knowledge and provides solutions to complex challenges, its benefits can be used to accelerate biomedical research even further \cite{ddc3010009}. One such benefit is the management of knowledge and aggregation of information \cite{10.1007/978-3-032-23684-5_23, JARRAHI202387}. For example, Large Language Models (LLMs) can be used to help physicians have a comprehensive view of a patient’s health, eliminating the need for manual data gathering \cite{10.1007/978-3-032-23684-5_23}. 
+
+\section*{Relevant Information}\addcontentsline{toc}{section}{Relevant Information}
+\subsection*{Tuberculosis is the oldest and deadliest infectious disease}\addcontentsline{toc}{subsection}{Tuberculosis is the oldest and deadliest infectious disease}
+Tuberculosis (TB) is the world’s deadliest infectious disease and is caused by a group of closely related bacilli belonging to the \textit{Mycobacterium tuberculosis} complex (M.TBC) \cite{Warner2025MTBBiology, microorganisms11092277}. The World Health Organization (WHO) declared TB a "global emergency" in 1993 and a few decades later, in 2015, UN Member States adopted the Sustainable Development Goals (SDGs), while the WHO’s 194 Member States endorsed the End TB Strategy in 2014 \cite{Harries2018NationalTB2030}. Both initiatives commit to a shared objective: ending the global TB epidemic by 2030 \cite{Harries2018NationalTB2030, Lee2025GlobalTB2023}.
+
+Currently, approximately a quarter of the global population is infected with \textit{M. tuberculosis} and about 5\% are likely going to develop TB in the first 2 years of infection \cite{Lee2025GlobalTB2023}. An additional 5\% of those infected are expected to develop TB over their lifetime.
+
+In 2023, an estimated 10.8 million people developed TB globally, corresponding to an incidence rate of 134 cases per 100,000 population. Adults aged 15 years and older accounted for the majority of cases, with men representing 55\% (6 million) and women 33\% (3.6 million), while children under 15 accounted for 12\% (1.3 million). The highest TB incidence rates were reported in the Marshall Islands, Lesotho, and the Philippines, at 692, 664, and 643 cases per 100,000 population, respectively. Approximately 87\% of global TB cases occurred across 30 high-burden countries, with eight countries: India (26\%), Indonesia (10\%), China (6.8\%), the Philippines (6.8\%), Pakistan (6.3\%), Nigeria (4.6\%), Bangladesh (3.5\%), and the Democratic Republic of the Congo (3.1\%), accounting for approximately 67\% of the global total. The number of TB deaths was 1.25 million globally, which represents a 5.3\% decrease from the previous year 2022. According to \cite{Lee2025GlobalTB2023}, the global TB indicators for 2023 show a moderately positive trend. However, progress remains insufficient to achieve the goal of ending TB by 2030. The authors therefore highlight the need for increased investment in TB prevention and response, as well as research and development.
+
+The substantial global burden of TB is closely linked to its ability to spread efficiently between individuals through airborne transmission. Tuberculosis primarily affects the lungs and is transmitted from person to person through aerosol droplets containing the infectious bacteria, which are released during coughing, sneezing, or talking \cite{microorganisms11092277}. Upon inhalation, these infectious droplets travel through the respiratory tract and reach the pulmonary alveoli, where the bacilli are taken up by alveolar macrophages. However, exposure to \textit{M. tuberculosis} does not necessarily result in immediate development of active disease. Not every person that inhaled the bacilli will eventually develop TB. The development of disease depends on the host immune system's ability to fight the bacteria. In fact, a quarter of the global population is latently infected with Mtb and carry the disease for decades without showing any symptoms \cite{WHO2023, microorganisms11092277}. The ability of M. tuberculosis to persist within the host without causing symptoms presents an additional challenge to global TB control because latent infection can reactivate at any time, resulting in active disease and creating a potential source of transmission \cite{https://doi.org/10.1111/resp.13346}.
+
+In addition to its ability to persist within the host, the emergence of drug-resistant strains presents a major challenge to effective TB treatment and control. About half a million of the 10.6 million people with TB in 2021 had multidrug-resistant tuberculosis (MDR-TB) \cite{microorganisms11092277}. Bacteria develop drug resistance through several intrinsic and acquired mechanisms. The intrinsic resistance of mycobacteria against antibiotics is attributed to the structure of the cell wall \cite{10.1093/femsre/fux011}. The cell wall of the bacteria in the genus \textit{Mycobacterium} is much thicker than that of other gram-positive bacteria. Additionally, due to the presence of many different lipids that include mycolic acids, the cell wall is extremely hydrophobic \cite{10.1093/femsre/fux011, microorganisms11092277}. This hydrophobic composition of the cell envelope and the low number of porins prevents the penetration of hydrophilic compounds \cite{microorganisms11092277}. Additionally, the highly organized structure of mycobacterial cell walls makes it difficult for hydrophobic compounds to pass. Therefore, other factors than lipophilicity alone influence the transport of molecules across mycobacterial cell walls.
+
+However, reduced drug penetration represents only one of several mechanisms through which Mtb can evade antimicrobial activity. After penetrating the cell wall enzymes can cleave antibiotics and render them ineffective \cite{10.1093/femsre/fux011}. A prominent example for this is the enzymatic degradation of $\beta$-lactam antibiotics by $\beta$-lactamases. The $\beta$-lactams are the most widely used antibacterial agents worldwide \cite{10.1039/d1md00200g}. $\beta$-Lactam antibiotics disrupt the production of peptidoglycan, an important component of the bacterial cell wall. Peptidoglycan consists of glycan strands that are strengthened by peptide cross-links. Penicillin-binding proteins (PBPs) are enzymes responsible for forming these cross-links during cell wall synthesis. $\beta$-Lactam antibiotics inhibit this transpeptidation process, preventing proper cross-linking of the peptidoglycan. As a result, the cell wall becomes weaker and the bacteria become more vulnerable to osmotic stress, which eventually causes the cell to lyse. However, $\beta$-lactamase makes these antibiotics ineffective by hydrolysing the $\beta$-lactam ring of the antibiotics. Furthermore, antibiotics can be inactivated by methylation or acetylation \cite{10.1093/femsre/fux011}. The enhanced intracellular survival protein (Eis) has been demonstrated to acetylate the aminoglycoside antibiotic kanamycin A and the cyclic peptide antibiotic capreomycin.
+
+In addition to enzymatic inactivation, Mtb can reduce intracellular drug concentrations through the activity of efflux pumps \cite{10.1021/acs.chemrev.0c01226}. These pumps recognize a wide range of chemically dissimilar compounds and a single pump can provide significant levels of resistance to many antibiotics. The genome of \textit{M. tuberculosis} encodes a large number of different putative efflux systems \cite{10.1093/femsre/fux011}. Mycobacterial efflux pumps are able to extrude nearly all antituberculous drugs. Additionally, expression of efflux pumps is a plastic trait and does not depend on mutations. Therefore, the organism is able to induce or up-regulate the expression of efflux pumps in the presence of antibiotics.
+
+While intrinsic resistance mechanisms can reduce antibiotic susceptibility without genetic alteration, the majority of clinically relevant drug resistance in \textit{M. tuberculosis} arises through chromosomal mutations\cite{10.1093/femsre/fux011}. The most common mutation is drug target alteration. Because interactions of drug and drug-target interactions are highly specific, changes in the interactions sites can reduce or completely abolish drug binding and therefore lead to resistance to the drug in question. For example, mutations within the active site of DNA-dependent RNA polymerase, particularly in the 81-bp region known as the rifampicin resistance-determining region (RRDR), can lead to resistance to rifampicin by reducing the drug’s affinity for its target. Antibiotics act on essential cellular processes, meaning that their targets are generally highly conserved. This conservation limits the number of mutations that can produce antibiotic resistance, as a successful resistance mutation must both prevent the antibiotic from effectively binding to its target and preserve the target’s essential cellular function. As a result, resistance mutations often come with a fitness cost to the bacterium when the antibiotic is not present, although this is not always the case.
+
+In addition to genetic mutations, phenotypic mutations might take place \cite{microorganisms11092277}. This phenotypic drug resistance forms a heterogeneous population of bacteria that depict differences in a state of growth, DNA replication, metabolism, and efflux of compounds. Heterogeneous populations can become phenotypically tolerant to antimycobacterial drugs without acquiring genetic mutations. Additionally, the limited efficacy of TB treatments can create an environment that can cause mycobacterial populations to contain subpopulations of cells in different physiological states at different stages of infection and therefore favor the development of drug-tolerant populations. Separately, the development of genetic drug resistance can be influenced by epistasis, where the effect of one resistance mutation depends on other mutations present in the bacterium. Some combinations of mutations can reduce the fitness cost associated with drug resistance, allowing multi-drug resistant strains to grow and transmit more effectively. Other combinations can increase the fitness cost, making those resistant strains less likely to spread.
+
+Despite global efforts to control TB, it remains a major public health challenge due to its efficient transmission, ability to persist as latent infection, and capacity to develop drug resistance. Understanding the mechanisms that enable Mtb to survive host immunity and antimicrobial treatment is therefore essential for developing more effective therapeutic strategies and ultimately achieving the goal of ending the TB epidemic.
+
+\subsection*{Tuberculosis data is difficult to navigate}\addcontentsline{toc}{subsection}{Tuberculosis data is difficult to navigate}
+
+As one of humanity’s oldest known diseases, tuberculosis has been the subject of extensive research. Between 1849 and 2020, 263,234 articles on tuberculosis were published \cite{EkenogluMerdan2022GlobalTB}. More recently, the number of publications on tuberculosis has continued to increase each year \cite{Kshtriya2026Global}. This extensive body of research spans a wide range of disciplines and research areas. Between 2007 and 2016, TB research focused on epidemiology, fundamental research, diagnostics, treatment, vaccines, and operational and public health research \cite{Nafade2018BibliometricTB}. Research has also been geographically distributed, with the United States, India, and China contributing the largest number of publications. The scale and breadth of tuberculosis research therefore reflect the inherently multidisciplinary nature of the field. Relevant knowledge is distributed across diverse publications, research areas, and geographical regions \cite{Jinich2025, PENG2026143, Dai2019, Lose2020, 10.1093/nar/gkn652}.
+
+Synthesizing scientific knowledge from the literature is crucial for identifying new research directions, refining methodologies, and supporting evidence-based decision-making \cite{Asai2026Synthesizing}. However, the rapid growth of scientific publications makes it increasingly difficult for researchers to remain informed and efficiently identify relevant evidence. For example, the number of evidence-synthesis studies published in 2020 was approximately six times greater than in 2008 \cite{Gusenbauer2021Age}. Although advances in search technologies have improved access to scientific literature, researchers must simultaneously navigate an ever-growing body of scholarly information; by 2020, researchers were required to screen approximately twice as many records to identify relevant studies compared with researchers in 2007. Thus, the challenge is no longer solely one of accessing scientific information, but also of efficiently identifying, evaluating, and synthesizing the relevant knowledge within an increasingly vast literature \cite{Asai2026Synthesizing}. Large Language Models (LLMs) may provide a solution to this challenge.
+
+\subsection*{Large Language Models Process Natural Language}\addcontentsline{toc}{subsection}{Large Language Models Process Natural Language}
+Large Language Models (LLMs) are artificial intelligence (AI) tools based on multi-layer neural networks \cite{Alberts2023LLM}. In recent years, the rapidly increasing availability of vast amounts of data through the internet has contributed to substantial advances in the field of AI \cite{matarazzo2025surveylargelanguagemodels}. LLMs are trained on large-scale datasets to generate human-like text \cite{Alberts2023LLM}. They rely on Transformer-based models, which enable the parallel processing of large amounts of data while capturing contextual information \cite{Alberts2023LLM, matarazzo2025surveylargelanguagemodels}. Based on these learned relationships, LLMs generate text by repeatedly predicting the next word in a sequence \cite{Alberts2023LLM, matarazzo2025surveylargelanguagemodels}. %LLMs can be distinguished from other language models, such as Neural Language Models and Pre-trained Language Models, primarily by their immense scale and complexity \cite{matarazzo2025surveylargelanguagemodels}. %The performance on LLMs scales with the number of parameters or model size. As data size increases performance increases.Understanding how these models learn such relationships therefore first requires an examination of the Transformer architecture on which they are built.
+
+\subsection*{Transformer Architecture is the basis of LLMs}\addcontentsline{toc}{subsection}{Transformer Architecture is the basis of LLMs}
+The Transformer architecture has become the predominant architecture underlying modern LLMs \cite{matarazzo2025surveylargelanguagemodels}. Its ability to capture long-range dependencies and model complex linguistic relationships has enabled the development and training of models containing billions, and in some cases trillions, of parameters. At a high level, a Transformer consists of multiple stacked layers, each combining attention mechanisms with feed-forward neural networks. Together, these components enable the model to capture relationships between tokens and progressively learn increasingly complex representations of the input sequence.
+
+The original Transformer follows an encoder-decoder architecture, in which both the encoder and decoder consist of stacks of \textit{L} blocks \cite{attention, LIN2022111}. The encoder transforms an input sequence into a sequence of continuous vector representations that encode contextual information. Each encoder block contains two main sub-layers: a multi-head self-attention mechanism and a position-wise feed-forward network (FFN). The resulting representations are passed to the decoder, whose structure is similar to that of the encoder but includes an additional cross-attention sub-layer between the self-attention and feed-forward components. This cross-attention mechanism allows the decoder to incorporate the representations produced by the encoder while using previously generated output tokens to predict the next token in the sequence.
+
+To understand the relationships between words in a sequence, a model must determine which words are relevant to one another and how strongly they influence their respective representations \cite{attention}. In Transformers, this is achieved through the attention mechanism, which allows each token to selectively incorporate information from other tokens in the sequence. More formally, attention mechanism can be viewed as a mapping from a query and a set of key-value pairs to an output \cite{attention}. Given packed matrix representations of queries $\mathbf{Q} \in \mathbb{R}^{N \times D_k}$, keys $\mathbf{K} \in \mathbb{R}^{M \times D_k}$, and values $\mathbf{V} \in \mathbb{R}^{M \times D_v}$, the scaled dot-product attention mechanism used in Transformers is defined as
+
+\begin{equation}
+\operatorname{Attention}(\mathbf{Q}, \mathbf{K}, \mathbf{V})
+=
+\operatorname{softmax}\left(
+\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{D_k}}
+\right)\mathbf{V}
+=
+\mathbf{A}\mathbf{V}.
+\label{eq:attention}
+\end{equation}
+where $N$ and $M$ denote the numbers of queries and key-value pairs, respectively, while $D_k$ and $D_v$ denote the dimensionalities of the queries and keys, and of the values \cite{LIN2022111}. The matrix
+\[
+\mathbf{A}
+=
+\operatorname{softmax}\left(
+\frac{\mathbf{Q}\mathbf{K}^{\top}}{\sqrt{D_k}}
+\right)
+\]
+is commonly referred to as the attention matrix. The softmax operation is applied independently to each row, producing a distribution over the keys for each query. Each element of $\mathbf{A}$ therefore determines the relative contribution of a corresponding value vector to the output associated with a given query. The query-key dot products are scaled by $\sqrt{D_k}$ to prevent their magnitudes from becoming excessively large as the dimensionality increases, which could push the softmax function into saturated regions with very small gradients.
+
+Rather than performing a single attention operation, Transformers employ multiple attention mechanisms in parallel, an approach known as multi-head attention \cite{attention}. Each of these attention heads operates on different learned projections of the queries, keys, and values, allowing different heads to capture distinct relationships and patterns within the input sequence \cite{LIN2022111}. The outputs of the individual attention heads are then concatenated and projected to produce the final output of the multi-head attention module. Together, the attention mechanisms and feed-forward networks within successive Transformer layers allow the model to construct contextual representations of the input sequence \cite{attention}. However, the Transformer architecture itself only defines how information is processed within the model, the relationships encoded by its parameters must be learned from data \cite{matarazzo2025surveylargelanguagemodels}. For LLMs, this learning primarily occurs during pre-training, in which the model is exposed to large-scale text corpora and its parameters are optimized according to a language-modeling objective.
+
+\subsection*{Pre-training allows LLMs to perform a wide range of tasks}\addcontentsline{toc}{subsection}{Pre-training allows LLMs to perform a wide range of tasks}
+Pre-training lays the groundwork for a large language model's performance on specific natural language tasks \cite{matarazzo2025surveylargelanguagemodels}. It allows the model to capture relationships between words and generate coherent and relevant text. Pre-training involves training a model on a vast corpus of text data before fine-tuning it on a smaller and task specific dataset. Extensive pre-training on a diverse dataset allows the LLM to be adaptable to a wide range of domains and languages. However, this process requires significant computational resources and can become costly.
+
+The corpus used for pre-training needs to be carefully curated as it can introduce biases and sensitivities. Most LLMs are trained on general data (webpages, conversation text like chat logs and social media, books) and specialized data (multilingual text, scientific literature, code) \cite{matarazzo2025surveylargelanguagemodels}.
+
+After the data has been collected noise and irrelevant or potentially harmful information needs to be removed. Duplicate data is deleted to reduce redundancy and improve diversity of data. Private information is removed to ensure that privacy breaches do not occur. Lastly, the text is converted into tokens. While natural language is composed of words, LLMs process sub-words, so called tokens, as words \cite{ICLR2025_aef75887}. The selection of a tokenization approach can have a substantial influence on model performance, since different methods determine how effectively linguistic patterns and structures are represented \cite{matarazzo2025surveylargelanguagemodels}. Consequently, tokenization can directly affect measures such as model perplexity and should therefore be considered when evaluating or comparing language models. Common approaches include word-level, subword-level, and character-level tokenization. Word-level methods divide text into complete words, whereas subword tokenization represents text using smaller units that may correspond to parts of words. Character-level tokenization operates at an even finer level by treating individual characters as separate tokens. Historically, word-level tokenization has been widely used in traditional natural language processing (NLP) research.
+
+Once the corpus data is curated there are multiple pre-training approaches to choose from. Unsupervised pre-training involves pre-training a model on a large corpus of text data without labels or annotations \cite{matarazzo2025surveylargelanguagemodels}. During pre-training, a model can learn to predict the next word or token in a sequence based on the context provided by the preceding tokens. This process is known as Autoregressive Language Modeling (ALM), in which the model learns to estimate the probability of the next token in a sequence based on the tokens that precede it. The sequence is processed in a unidirectional manner, meaning that each prediction is conditioned only on the preceding context. Another approach is supervised pre-training, in which the model is trained on a large collection of labeled examples. By incorporating explicit labels or task-related information during training, supervised approaches can encourage the model to learn representations that are more closely aligned with downstream tasks, potentially improving both performance and training efficiency.
+
+The Llama 3 models were pre-trained on approximately 15 trillion multilingual tokens \cite{grattafiori2024llama3herdmodels}. The pre-training corpus consisted of a diverse mixture of data, including web content, code, reasoning-related data, and multilingual text; however, the exact sources and composition of the training dataset have not been publicly disclosed. Llama 3 uses an autoregressive architecture and is trained using an unsupervised next-token prediction objective, whereby the model learns to predict each token based on the preceding context. The Llama 3 model family includes models with 8 billion, 70 billion, and 405 billion parameters \cite{grattafiori2024llama3herdmodels}.
+
+\subsection*{Continued Pre-Training can introduce additional data to the LLM that have been missed during Pre-Training}\addcontentsline{toc}{subsection}{Continued Pre-Training can introduce additional data to the LLM that have been missed during Pre-Training}
+During pre-training, LLMs are primarily trained to generate linguistically coherent text \cite{shi2025continual}. However, the knowledge acquired during this process may be outdated or insufficiently domain-specific. In such cases, continued pre-training (CPT) can be used to introduce new and relevant information to the model \cite{CPT_xie}. The goal of CPT is to refine the model's understanding of domain-specific terminology, relationships, and nuances, potentially leading to improved performance on relevant tasks \cite{christophe-etal-2024-beyond}. CPT presents a cheaper alternative to pre-training a model from scratch on domain-specific data and requires substantially less specialized data \cite{CPT_xie}. This is particularly beneficial in highly specialized domains, such as tuberculosis research. During CPT, a general-purpose LLM is continually pre-trained on a large-scale corpus of unlabeled domain-specific data \cite{shi2025continual, CPT_xie}.
+
+However, continued pre-training comes with its own challenges. In particular, the distribution shift between the original pre-training data and the new domain-specific data can result in catastrophic forgetting \cite{shi2025continual, christophe-etal-2024-beyond, doll2026continualpretrainingbridgeperformance}. This phenomenon occurs when an LLM experiences a degradation in performance on previously learned tasks as it is trained on new data. One approach to mitigating catastrophic forgetting is model merging, which combines the parameters of different model checkpoints to balance newly acquired domain-specific knowledge with previously learned capabilities \cite{doll2026continualpretrainingbridgeperformance}. One merging method is called Spherical Linear Interpolation (SLERP) \cite{aakanksha2024mixdatamergemodels}. To merge the original model with its continually pre-trained counterpart, SLERP interpolates between the two models' weight vectors along a spherical path, providing a way to balance domain-specific adaptation with the preservation of general capabilities. This approach aims to mitigate catastrophic forgetting and restore instruction-following abilities that may have degraded during CPT.
+
+\subsection*{Instruction tuning aligns the LLM with specific tasks and domains}\addcontentsline{toc}{subsection}{Instruction tuning aligns the LLM with specific taks and domains}
+Instruction tuning, a form of supervised fine-tuning (SFT), offers an effective alternative to continued pre-training for domain adaptation. By fine-tuning models on natural language instructions and their corresponding responses, they can be efficiently adapted to new tasks \cite{bioinstruct}. Unlike traditional fine-tuning, instruction tuning explicitly incorporates natural language instructions into the training data, allowing the model to learn not only the desired output but also the task it is expected to perform \cite{10.1145/3777411}. For example, rather than simply associating a text with a sentiment label, the model is explicitly instructed to classify the sentiment expressed in the text.
+
+Instruction-tuning datasets typically consist of three elements: an instruction specifying the task to be performed, an optional input providing additional context, and a target output representing the desired response \cite{10.1145/3777411}. These datasets can be constructed manually or generated using another LLM. Alternatively, a small set of manually written seed instructions can be used to guide an LLM in generating additional instruction–response pairs.
+
+Since instruction tuning builds upon existing pretrained models, it can leverage the extensive general knowledge acquired during pre-training rather than requiring a model to be trained from scratch \cite{10.1145/3777411, bdcc9040087}. Although this knowledge enables LLMs to interpret and generate coherent text, it is not necessarily tailored to specific tasks or domains. Instruction tuning allows these existing capabilities to be adapted to more specialized applications. Instruction tuning can also be combined with CPT training, to both infuse the off-the-shelf model with new data as well as specialize it for a specific task and domain \cite{doll2026continualpretrainingbridgeperformance}. However, instruction-tuning datasets are typically much smaller than the datasets used during pre-training, making careful selection of hyperparameters, such as learning rate, batch size, and number of training epochs, particularly important to ensure effective learning and reduce the risk of overfitting \cite{ANISUZZAMAN2025100184}.
+
+To further improve the efficiency of fine-tuning, parameter-efficient fine-tuning methods, such as Quantized Low-Rank Adaptation (QLoRA), can be employed. QLoRA combines quantization with low-rank adaptation to substantially reduce the memory and computational requirements of fine-tuning \cite{qlora}. Quantization reduces the memory required to store model parameters by converting high-precision values into lower-bit representations, while employing scaling and block-wise quantization to minimize information loss. Rather than updating all model parameters, QLoRA keeps the quantized pretrained weights frozen and trains a small number of additional low-rank parameters. This significantly reduces the hardware requirements compared to full fine-tuning while maintaining competitive performance \cite{qlora, khosa2026developmentpreliminaryevaluationdomainspecific}.
+
+\subsection*{Retrieval Augmented Generation can be combined with fine-tuning to reduce hallucinations}\addcontentsline{toc}{subsection}{Retrieval Augmented Generation can be combined with fine-tuning to reduce hallucinations}
+Although Continued Pre-Training (CPT) and Supervised Fine-Tuning (SFT) can help align a Large Language Model (LLM) with a specific domain, hallucinations remain a significant challenge \cite{gao2024retrievalaugmentedgenerationlargelanguage}. Hallucinations occur when a model generates inaccurate, irrelevant, or fabricated information that is not supported by the input or factual knowledge. To mitigate this issue and improve the accuracy and reliability of generated responses, Retrieval-Augmented Generation (RAG) can be combined with a fine-tuned model \cite{medimind, yu2024evaluation, gao2024retrievalaugmentedgenerationlargelanguage}. RAG enhances an LLM by providing access to external knowledge through a non-parametric memory, which can be updated and expanded without requiring further model training \cite{wang-etal-2025-llms, zhao2024retrievalaugmentedgenerationaigeneratedcontent}.
+
+Several RAG approaches have been proposed, with the simplest architecture consisting of three main stages: indexing, retrieval, and generation \cite{gao2024retrievalaugmentedgenerationlargelanguage}. Fig~\ref{fig:rag} shows an overview of the three main stages.
+
+During the indexing stage, raw data is first collected, cleaned, and converted into plain text. The extracted text is then divided into smaller segments, known as chunks, which are encoded into vector representations using an embedding model. These vectors are stored in an indexed vector database, enabling efficient similarity searches during the retrieval stage.
+
+The retrieval stage begins when a user submits a query. Similar to the indexing process, the query is encoded into a vector representation using the same embedding model. Similarity scores are then calculated between the query vector and the stored chunk vectors to identify the most relevant information. Based on these scores, the top-k chunks with the highest similarity to the query are retrieved.
+
+Finally, during the generation stage, the retrieved chunks are combined with the original user query, typically by incorporating them into an augmented prompt. This prompt is then passed to the LLM, which uses the retrieved context alongside its previously learned knowledge to generate a response. By grounding the generation process in relevant external information, RAG can improve factual accuracy and reduce the likelihood of hallucinations \cite{medimind, yu2024evaluation, gao2024retrievalaugmentedgenerationlargelanguage}.
+
+\begin{figure}[H]
+   \centering
+   \includegraphics[width=1\textwidth]{rag.png}
+    \caption{Three-Stage Architecture of Retrieval-Augmented Generation (RAG)}
+    \label{fig:rag}
+\end{figure}
+
+\section*{Related Works}\addcontentsline{toc}{section}{Related Works}
+Several studies have explored domain adaptation techniques to develop large language models (LLMs) for specialized applications. These approaches include instruction tuning, continual pre-training (CPT), model merging, and retrieval-augmented generation (RAG). This section reviews relevant studies, focusing on their dataset construction, adaptation methodologies, and evaluation results, with particular emphasis on approaches that inform the development of the tuberculosis research assistant presented in this work. A summary of this section can be found in Table~\ref{tab:related-works}. 
+
+\subsection*{TB-Specific LLM – Domain Adaptation Through Instruction Tuning and GraphRAG}\addcontentsline{toc}{subsection}{TB-Specific LLM – Domain Adaptation Through Instruction Tuning and GraphRAG}
+Khosa and Daramola \cite{khosa2026developmentpreliminaryevaluationdomainspecific} developed a domain-specific LLM for tuberculosis (TB) care in South Africa, primarily aimed at improving access to clinical guidelines and supporting healthcare decision-making \cite{khosa2026developmentpreliminaryevaluationdomainspecific}. The authors constructed an instruction-tuning dataset using South African TB clinical guidelines, scientific literature from PubMed and PubMed Central, and TB-related question-answer pairs extracted from existing medical question-answering benchmarks. The collected data were formatted into instructions covering medical question answering and summarisation tasks.
+
+For domain adaptation, the authors instruction-tuned BioMistral-7B-DARE using Quantised Low-Rank Adaptation (QLoRA) with 4-bit quantisation. Training hyperparameters, including LoRA rank, alpha, dropout, batch size, learning rate, warm-up ratio, and weight decay, were optimised using the Optuna framework, although the final values were not reported.
+
+In addition to instruction tuning, the authors implemented a hybrid GraphRAG system to incorporate external TB knowledge during inference. The retrieval architecture combined lexical search using BM25, dense vector similarity search using FAISS, knowledge graph-based semantic retrieval, and graph-based entity expansion. Biomedical named entity recognition was employed to identify relevant entities, while an embedding-based approach was used to establish relationships within the knowledge graph.
+
+The resulting system was evaluated on TB-specific medical question-answering and summarisation tasks. Instruction tuning improved the model's accuracy and factuality compared to the original base model, while the integration of GraphRAG provided further improvements. Although the study also incorporated scientific literature and research-oriented queries, its primary focus was on supporting TB care and clinical decision-making. 
+
+\subsection*{BioInstruct – Domain Adaptation Through Instruction Tuning}\addcontentsline{toc}{subsection}{BioInstruct – Domain Adaptation Through Instruction Tuning}
+Tran et al. \cite{bioinstruct} introduced BioInstruct, a dataset comprising approximately 25,000 biomedical instructions designed for supervised fine-tuning (SFT). Inspired by the Self-Instruct approach, the authors manually curated 80 seed instructions covering various biomedical tasks, including question answering, information extraction, and text generation. They then employed GPT-4 to generate additional instruction–input–output triplets, which were filtered to improve the quality and diversity of the resulting dataset.
+
+For domain adaptation, the authors instruction-tuned LLaMA 1 and LLaMA 2 models with 7B and 13B parameters using Low-Rank Adaptation (LoRA). This parameter-efficient fine-tuning technique introduces trainable low-rank adapter matrices while keeping the original model weights frozen, reducing the computational resources required for training.
+
+The resulting models were evaluated across several biomedical natural language processing tasks, including multiple-choice question answering, clinical information extraction, and text generation. The instruction-tuned models generally outperformed their respective base models and achieved competitive results against other domain-adapted medical LLMs. Additionally, the authors investigated the impact of training data composition and size, finding that instructions closely related to the evaluation task generally produced greater performance improvements. These findings highlight the importance of task-relevant instruction data when adapting general-purpose LLMs to specialized biomedical applications.
+
+\subsection*{MediMind – Domain Adaptation Through Instruction Tuning and RAG}\addcontentsline{toc}{subsection}{MediMind – Domain Adaptation Through Instruction Tuning and RAG}
+Hashemi et al. \cite{medimind} introduced MediMind, a domain-adapted medical LLM developed through supervised fine-tuning (SFT) and retrieval-augmented generation (RAG). The authors constructed an SFT dataset comprising 200,000 medical instructions curated from existing medical question-answering datasets, including MedMCQA, MedQA-Eval, and PubMedQA. These datasets cover a range of medical tasks, including clinical reasoning, problem-solving, and the interpretation of biomedical research findings.
+
+For domain adaptation, the authors instruction-tuned Gemma-3-12B-IT using QLoRA, employing 4-bit NormalFloat (NF4) quantisation and trainable low-rank adapter matrices integrated into the attention and feed-forward layers. The LoRA rank was set to 32, and the model was trained for three epochs using a linear learning rate schedule with a brief warm-up phase to promote stable training.
+
+In addition to instruction tuning, the authors implemented a RAG system to incorporate external medical knowledge during inference. The retrieval corpus consisted of approximately 373,500 text chunks derived from medical textbooks and StatPearls, a collection of clinical reference materials. To prepare the documents for retrieval, the authors employed a hybrid chunking strategy combining recursive character splitting with late chunking. For StatPearls documents, recursive splitting was performed using a chunk size of 1,000 tokens with an overlap of 200 tokens, while late chunking was applied to preserve contextual information across chunk boundaries. The resulting text chunks were embedded using the multilingual jina-embeddings-v3 model, producing 1,024-dimensional vector representations. These embeddings were indexed using FAISS with Hierarchical Navigable Small World (HNSW) indexing to enable efficient semantic similarity search.
+
+The resulting system was evaluated using multiple-choice medical question-answering benchmarks. The instruction-tuned model generally outperformed the original base model, with the integration of RAG providing further improvements across most benchmarks. These findings highlight the potential of combining parameter-efficient instruction tuning with external knowledge retrieval to improve performance on specialized medical tasks.
+
+\subsection*{BioMistral - Domain Adaptation Through CPT and model merging}\addcontentsline{toc}{subsection}{BioMistral - Domain Adaptation Through CPT and model merging}
+
+Labrak et al. \cite{labrak-etal-ß2024-biomistral} introduced BioMistral, a biomedical variant of Mistral-7B-Instruct developed through continual pre-training (CPT) on biomedical literature \cite{labrak-etal-ß2024-biomistral}. The corpus was drawn from the PMC Open Access Subset, restricted to the Commercial Use Allowed portion, and comprised a 3-billion-token subsample taken from approximately 1.47 million documents; the resulting corpus was 98.75\% English, with the remainder spread across 99 other languages.
+
+For domain adaptation, the authors selected Mistral-7B-Instruct v0.1 as the base model, citing its instruction-tuned design and its demonstrated capacity for fine-tuning on limited data. CPT was run for approximately 1.5 epochs using AdamW with a cosine learning-rate schedule (learning rate $2\times10^{-5}$, no warm-up) across 32 A100 80GB GPUs. Following CPT, model merging (SLERP, TIES, and DARE) was applied between the CPT model and the original Mistral-7B-Instruct at equal weights, aiming to recombine general instruction-following ability with the newly acquired domain knowledge; SLERP produced the largest average gain over the unmerged CPT model (+5.11\%).
+
+The resulting models were evaluated on ten multiple-choice medical question-answering benchmarks (medical subjects from MMLU, MedQA, MedMCQA, and PubMedQA) in a 3-shot setting. BioMistral outperformed Mistral-7B-Instruct on 8 of the 10 individual tasks and surpassed all other open 7B-parameter biomedical baselines evaluated, though its overall average across tasks was marginally lower than its base model's (50.3 vs. 51.2). Against GPT-3.5 Turbo, which remained the strongest model overall in this setting, the gap was considerable before fine-tuning (66.0 vs. 50.3 average); however, after supervised fine-tuning and merging, BioMistral's variants approached GPT-3.5 Turbo's performance and, on PubMedQA specifically, exceeded it. These findings suggest that domain-adapted 7B models can close much of the gap with far larger general-purpose models on targeted biomedical tasks, even where they do not yet match them across the board.
+
+\subsection*{DeFineMed – Domain Adaptation Through Continual Pre-Training and Model Merging}\addcontentsline{toc}{subsection}{DeFineMed – Domain Adaptation Through Continual Pre-Training and Model Merging}
+
+Doll et al. \cite{doll2026continualpretrainingbridgeperformance} introduced the DeFineMed model family, developed using FineMed-de, a high-quality German-language medical corpus. To construct FineMed-de, the authors used FineWeb2, a large-scale web corpus containing diverse content, including blog posts, news articles, and online discussions. An LLM-based medical document classifier was employed to identify and extract medically relevant content, resulting in a curated corpus of approximately 7.3 million documents.
+
+For domain adaptation, the authors selected Qwen2.5-7B-Instruct and Mistral-7B-Instruct as their base models, prioritising models with strong multilingual capabilities. Both models underwent continual pre-training (CPT) for two epochs using a linear learning rate schedule with an extended warm-up phase of 500 steps. Following CPT, model merging was applied to mitigate catastrophic forgetting and restore instruction-following capabilities that may have been degraded during domain adaptation.
+
+The resulting models were evaluated using multiple-choice medical question-answering benchmarks and pairwise win-rate comparisons. Although the larger 24B-parameter model used as a baseline generally outperformed the domain-adapted models, the performance gap was relatively small given the substantial difference in model size. These findings suggest that domain adaptation can enable smaller LLMs to achieve competitive performance on specialized medical tasks, offering a potentially more resource-efficient alternative to larger general-purpose models.
+
+% ---------- Related-works table (font/spacing unchanged) ----------
+\begin{landscape}
+\begingroup
+\singlespacing                  % resets \baselinestretch to 1 (must come BEFORE the font command)
+\fontsize{7}{8}\selectfont      % old \scriptsize at a 10pt base = 7/8pt
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+
+\begin{longtable}{>{\RaggedRight\arraybackslash}p{0.085\linewidth} >{\RaggedRight\arraybackslash}p{0.055\linewidth} >{\RaggedRight\arraybackslash}p{0.10\linewidth} >{\RaggedRight\arraybackslash}p{0.10\linewidth} >{\RaggedRight\arraybackslash}p{0.16\linewidth} >{\RaggedRight\arraybackslash}p{0.18\linewidth} >{\RaggedRight\arraybackslash}p{0.11\linewidth} >{\RaggedRight\arraybackslash}p{0.125\linewidth}}
+\caption{Comparison of domain adaptation approaches (CPT, SFT, RAG) in the reviewed studies.}
+\label{tab:related-works}\\
+\toprule
+\textbf{Study} & \textbf{Approach} & \textbf{Aim} & \textbf{Model(s) and size} & \textbf{Data and dataset size} & \textbf{Adaptation method} & \textbf{Evaluation} & \textbf{Conclusion}\\
+\midrule
+\endfirsthead
+
+\multicolumn{8}{l}{\textit{Table \thetable{} (continued)}}\\
+\toprule
+\textbf{Study} & \textbf{Approach} & \textbf{Aim} & \textbf{Model(s) and size} & \textbf{Data and dataset size} & \textbf{Adaptation method} & \textbf{Evaluation} & \textbf{Conclusion}\\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{8}{r}{\textit{Continued on next page}}\\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+% ---------------- Khosa & Daramola ----------------
+Khosa and Daramola \cite{khosa2026developmentpreliminaryevaluationdomainspecific}\newline\textit{TB-specific LLM}
+& SFT + RAG
+& Develop a domain-specific LLM for TB care in South Africa to improve access to clinical guidelines and support healthcare decision-making.
+& BioMistral-7B-DARE (7B parameters), tuned with 4-bit QLoRA.
+& \textbf{SFT:} South African TB clinical guidelines, PubMed/PubMed Central literature, and TB-related QA pairs from existing medical QA benchmarks, formatted as QA and summarisation instructions. \textbf{Size: not reported.}\newline
+  \textbf{RAG:} external TB knowledge (guidelines and literature). \textbf{Size: not reported.}
+& \textbf{SFT:} QLoRA with 4-bit quantisation; hyperparameters (LoRA rank, alpha, dropout, batch size, learning rate, warm-up ratio, weight decay) tuned with Optuna, final values not reported.\newline
+  \textbf{RAG:} hybrid GraphRAG combining BM25 lexical search, FAISS dense search, knowledge-graph semantic retrieval, and graph-based entity expansion; biomedical NER finds entities, and an embedding-based approach builds graph relations.
+& TB-specific medical QA and summarisation; compared with the base model.
+& SFT improved accuracy and factuality over the base model; GraphRAG gave further gains. Focus is TB care and clinical decision-making.\\
+\midrule
+
+% ---------------- BioInstruct ----------------
+Tran et al. \cite{bioinstruct}\newline\textit{BioInstruct}
+& SFT
+& Create a biomedical instruction dataset for SFT and adapt general LLMs to biomedical tasks.
+& LLaMA 1 and LLaMA 2, each at 7B and 13B parameters, tuned with LoRA.
+& \textbf{SFT:} BioInstruct, \textbf{$\approx$25,000} biomedical instructions. 80 manually curated seed instructions (QA, information extraction, text generation) expanded with GPT-4 into instruction--input--output triplets, then filtered for quality and diversity.
+& \textbf{SFT:} LoRA (trainable low-rank adapters, frozen base weights, lower compute cost) in the Self-Instruct style data pipeline.
+& Multiple-choice QA, clinical information extraction, and text generation; compared with base models and other medical LLMs; also studied effect of data composition and size.
+& Tuned models generally beat base models and were competitive with other medical LLMs. Task-relevant instructions gave the largest gains.\\
+\midrule
+
+% ---------------- MediMind ----------------
+Hashemi et al. \cite{medimind}\newline\textit{MediMind}
+& SFT + RAG
+& Build a domain-adapted medical LLM by combining SFT with retrieval of external medical knowledge.
+& Gemma-3-12B-IT (12B parameters), tuned with QLoRA (NF4); embeddings from jina-embeddings-v3 (1,024-dim).
+& \textbf{SFT:} \textbf{200,000} medical instructions from MedMCQA, MedQA-Eval, and PubMedQA (clinical reasoning, problem-solving, biomedical findings).\newline
+  \textbf{RAG:} \textbf{$\approx$373,500} text chunks from medical textbooks and StatPearls.
+& \textbf{SFT:} QLoRA with NF4 4-bit quantisation, adapters in attention and feed-forward layers, LoRA rank 32, 3 epochs, linear LR schedule with brief warm-up.\newline
+  \textbf{RAG:} hybrid chunking (recursive splitting at 1,000 tokens with 200 overlap for StatPearls, plus late chunking); FAISS with HNSW index.
+& Multiple-choice medical QA benchmarks; compared with the base model.
+& SFT generally beat the base model; RAG gave further gains on most benchmarks. Combining parameter-efficient tuning with retrieval is promising.\\
+\midrule
+
+% ---------------- BioMistral ----------------
+Labrak et al. \cite{labrak-etal-ß2024-biomistral}\newline\textit{BioMistral}
+& CPT + model merging
+& Adapt a general-purpose LLM to the biomedical domain via continual pre-training on biomedical literature, then recover general instruction-following through model merging.
+& Mistral-7B-Instruct v0.1 (7B parameters); compared against GPT-3.5 Turbo and other open 7B biomedical baselines.
+& \textbf{CPT:} PMC Open Access Subset (Commercial Use Allowed), \textbf{$\approx$3 billion tokens} sampled from $\approx$1.47 million documents, predominantly English (98.75\%).
+& \textbf{CPT:} $\approx$1.5 epochs, AdamW optimiser, cosine schedule (no warm-up), 32$\times$A100 80GB GPUs.\newline
+  \textbf{Merging:} SLERP, TIES, and DARE merges with the base model at equal weights, to recombine newly acquired domain knowledge with the base model's general instruction-following ability.
+& Ten multiple-choice medical QA benchmarks (medical subjects from MMLU, MedQA, MedMCQA, PubMedQA) in a 3-shot setting; compared with the base model, other open 7B biomedical baselines, and GPT-3.5 Turbo.
+& CPT model outperformed the base model on 8 of 10 tasks and beat all other open 7B biomedical baselines, though GPT-3.5 Turbo remained strongest overall. Merging (SLERP best) gave further gains, and after fine-tuning, the gap to GPT-3.5 Turbo narrowed substantially on some tasks.\\
+\midrule
+
+% ---------------- DeFineMed ----------------
+Doll et al. \cite{doll2026continualpretrainingbridgeperformance}\newline\textit{DeFineMed}
+& CPT + model merging
+& Adapt LLMs to German-language medicine and test whether smaller adapted models can rival much larger general ones.
+& Qwen2.5-7B-Instruct and Mistral-7B-Instruct (7B parameters each); a 24B-parameter model used as baseline.
+& \textbf{CPT:} FineMed-de, \textbf{$\approx$7.3 million documents} extracted from FineWeb2 with an LLM-based medical document classifier.
+& \textbf{CPT:} 2 epochs, linear LR schedule with extended 500-step warm-up.\newline
+  \textbf{Merging:} applied after CPT to mitigate catastrophic forgetting and restore instruction following.
+& Multiple-choice medical QA benchmarks and pairwise win-rate comparisons.
+& The 24B baseline generally won, but the gap was small relative to the size difference. CPT plus merging makes smaller LLMs competitive and more resource-efficient.\\
+
+\end{longtable}
+\endgroup
+\end{landscape}
+
+\section*{Methodology}\addcontentsline{toc}{section}{Methodology}
+\subsection*{Corpus construction}\addcontentsline{toc}{subsection}{Corpus construction}
+To construct the domain-specific corpus, full-text articles were retrieved from PubMed Central (PMC) using the NCBI E-utilities API \cite{eutils}. An initial set of 15 search queries targeted topics including transcriptomics, genomics, drug resistance, host--pathogen interactions, virulence, and signal transduction, yielding 6,328 articles. To broaden the corpus, 23 additional topic-specific queries were conducted using the Europe PMC search API \cite{europepmc2015}, with searches restricted to article titles and abstracts. These queries identified 12,976 additional articles not captured by the initial PMC search. The retrieved records were combined with articles obtained through a separate collection effort and deduplicated using PMC identifiers and normalized article titles. This process yielded a total of 27,437 unique full-text documents.
+
+The collected documents were subsequently segmented into smaller, structurally coherent chunks to preserve the organization and context of the source material. For XML-based documents, including PMC JATS and Elsevier full-text XML, chunk boundaries were determined using native section and subsection tags, with each new heading marking the beginning of a new chunk. For PDF documents, section boundaries were identified heuristically based on typographic features, such as bold text or font sizes substantially larger than the page median. A maximum length of 4,000 characters was imposed on all chunks, with longer sections subdivided to limit the inclusion of unrelated or peripheral content \cite{liu2023lostmiddlelanguagemodels}.
+
+Each chunk was associated with structured metadata, including the source document name, chapter, section title, and page number where available, to preserve source traceability for subsequent retrieval and citation.
+
+Following preprocessing and segmentation, the final corpus comprised 489,423 text and table chunks, representing approximately 173 million tokens of domain-specific scientific literature. This corpus served as the foundation for CPT, synthetic SFT data generation, and the retrieval index used by the RAG system.
+
+The synthetic SFT dataset was constructed using an approach similar to the methodology used to create BioInstruct \cite{bioinstruct}. As an initial step, members of the Jinich Lab at the University of California San Diego developed 50 seed examples following the template shown in Fig.~\ref{fig:seed-template}. These manually curated seeds served as few-shot demonstrations to guide the generation of new instruction--response examples grounded in the scientific literature. 
+
+\begin{figure}[htbp]
+\centering
+\begin{lstlisting}[
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=flexible,
+    frame=single,
+    xleftmargin=0pt,
+    xrightmargin=0pt
+]
+{
+  "category": "research_consult",
+  "instruction": "The user has biology-related questions about M. tuberculosis
+    and mycobacteria more broadly. You have access to a broad view of the
+    literature and a strong bird's-eye perspective. Guide the user in the
+    right direction - both toward relevant literature and toward the right
+    conceptual way to think about the question.",
+  "input": "I'm learning about kinases in M. tuberculosis but also across
+    other mycobacteria. For two-component kinases: how replaceable are the
+    parts? I understand there's a signal-receiver component and an actuator
+    component - but can you mix and match them? Can you pair them across
+    different systems?",
+  "output": "Great question. Two-component systems do appear to be at least
+    partially modular - swappable in some cases, though not infinitely so.
+    There are examples in the literature where components are mixed across
+    species [...] A specific case worth looking into is the MtrAB system,
+    where the sensor kinase can be functionally su
+    kinase, TrcS. [...]"
+}
+\end{lstlisting}
+\caption{Schema of a human-authored seed example, used as a few-shot
+template during synthetic SFT data generation. Each seed specifies an
+\texttt{instruction} (persona/task framing shown to the generator model),
+an \texttt{input} (a representative user query), and an \texttt{output}
+(the target response style). Output text truncated for length.}
+\label{fig:seed-template}
+\end{figure}
+
+For each sampled text chunk, Llama-3.3-70B-Instruct was provided with the source text and a set of seed examples. The model was then prompted to generate two new instruction/input/output examples consistent with the structure and style of the provided demonstrations, while drawing on the scientific content of the source text. This process yielded a total of 100,536 synthetic SFT examples. The full corpus generation pipeline is illustrated in Fig.~\ref{fig:corpus}.
+
+\begin{figure}[H]
+   \centering
+   \includegraphics[width=1\textwidth]{corpus.png}
+    \caption{Overview of the corpus construction and synthetic SFT data generation pipeline. Scientific articles were collected from multiple sources, deduplicated, and segmented into structured text and table chunks with associated metadata. The resulting corpus was used to generate synthetic instruction--response examples, guided by manually curated seed examples.}
+    \label{fig:corpus}
+\end{figure}
+
+\subsection*{Fine-tuning experiments}\addcontentsline{toc}{subsection}{Fine-tuning experiments}
+To identify the most suitable pipeline for the proposed tuberculosis research assistant, different approaches were explored, including continued pre-training (CPT), supervised fine-tuning (SFT), a combination of CPT and SFT, and retrieval-augmented generation (RAG).
+
+Llama-3.1-8B-Instruct was selected as the base model for domain adaptation due to its open-weight availability, competitive performance on general-purpose benchmarks, and suitability for adaptation under constraints imposed by limited domain-specific training data and GPU resources \cite{grattafiori2024llama3herdmodels}. Previous studies have demonstrated that large language models (LLMs) with approximately 7–8 billion parameters can be effectively adapted to specialized domains using relatively small training datasets \cite{bioinstruct, khosa2026developmentpreliminaryevaluationdomainspecific, zhang2025alpacareinstructiontunedlargelanguagemodels}.
+
+To assess CPT as a potential component of the domain-adaptation pipeline for the proposed tuberculosis research assistant, three training configurations were evaluated using 489,423 corpus chunks. Two configurations were based on the hyperparameters reported by Doll et al. \cite{doll2026continualpretrainingbridgeperformance} and Labrak et al. \cite{labrak-etal-ß2024-biomistral}, while the third employed a custom configuration informed by preliminary experiments. CPT employed a causal language modelling objective, with next-token prediction loss computed across all eligible tokens. Sequence packing was used to improve computational efficiency by minimising padding, and all model parameters were updated during training. Training was distributed across four GPUs using Fully Sharded Data Parallelism (FSDP) \cite{zhao2023pytorchfsdpexperiencesscaling}. The custom configuration used two training epochs, a learning rate of $1 \times 10^{-5}$, a cosine learning rate schedule, and 50 warmup steps. A per-GPU batch size of 4 with 4 gradient accumulation steps yielded an effective global batch size of 64. The maximum sequence length was set to 2,048 tokens. The complete hyperparameter configurations are provided in Table~\ref{tab:cpt_configs}.
+
+Following CPT, each adapted model was merged with the original Llama-3.1-8B-Instruct model using spherical linear interpolation (SLERP), implemented through MergeKit, to mitigate catastrophic forgetting and preserve general conversational capabilities \cite{grattafiori2024llama3herdmodels, mergekit}. The merging procedure encompassed all 32 transformer layers, with the original Instruct model serving as the first source model and the CPT checkpoint as the second. Layer-dependent interpolation schedules were applied to the self-attention and multilayer perceptron (MLP) components, following the approach described by Doll et al. \cite{doll2026continualpretrainingbridgeperformance}. Specifically, the interpolation coefficient $t$ followed the schedule $[0,\, 0.5,\, 0.3,\, 0.7,\, 1]$ for self-attention projections and $[1,\, 0.5,\, 0.7,\, 0.3,\, 0]$ for MLP projections, with intermediate values interpolated across model depth. All remaining parameters were merged using a fixed coefficient of $t = 0.5$, where $t = 0$ corresponds to the original Instruct model and $t = 1$ corresponds to the CPT-adapted model.
+
+To assess SFT as a potential component of the domain-adaptation pipeline, independently of CPT, the original Llama-3.1-8B-Instruct model was fine-tuned using 100,536 synthetic instruction–response examples across three configurations. Two configurations were based on the hyperparameters reported by Labrak et al. \cite{labrak-etal-ß2024-biomistral} and Hashemi et al. \cite{medimind}, while the third employed a custom configuration. To reduce computational and memory requirements, SFT was performed using Quantized Low-Rank Adaptation (QLoRA) rather than full-parameter updates \cite{qlora, khosa2026developmentpreliminaryevaluationdomainspecific, medimind}. The model was loaded in 4-bit precision using NormalFloat 4 (NF4) quantisation with double quantisation and bfloat16 computation. Trainable low-rank adapters were applied to the attention and MLP projection matrices. Training employed a response-only causal language modelling objective, in which prompt tokens were masked from the loss computation so that only response tokens contributed to parameter updates.
+
+The custom SFT configuration used a LoRA rank of 64, a scaling parameter of $\alpha = 128$, and a dropout rate of 0.05. Training was conducted for two epochs with a learning rate of $2 \times 10^{-5}$, a cosine learning rate schedule, and a warmup ratio of 5\%. A per-GPU batch size of 1 with 8 gradient accumulation steps across four GPUs yielded an effective global batch size of 32. The maximum sequence length was set to 2,048 tokens. The complete SFT hyperparameter configurations are presented in Table~\ref{tab:sft_configs}.
+
+Following evaluation of the three SFT configurations, the best-performing configuration was applied to each of the three CPT-adapted and merged models using the same 100,536 synthetic instruction–response examples. This resulted in three CPT + SFT models, enabling comparison against the independently adapted CPT-only and SFT-only models. Collectively, these experiments enabled the identification of the most suitable fine-tuning strategy and hyperparameter configuration for the development of a tuberculosis-focused research assistant.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hyperparameter configurations for the three Continued Pre-training (CPT) conditions: two replicating published recipes \cite{doll2026continualpretrainingbridgeperformance, labrak-etal-ß2024-biomistral} and one custom configuration, all applied to Llama-3.1-8B-Instruct. The CPT data set consisted of 489,423 corpus chunks.}
+\label{tab:cpt_configs}
+\begin{tabular}{@{} l l c c c c c c @{}}
+\toprule
+\textbf{Exp.} & \textbf{Reference} & \textbf{LR} & \textbf{Schedule} & \textbf{Warmup} & \textbf{Wt.\ decay} & \textbf{Seq.\ len} & \textbf{Epochs} \\
+\midrule
+CPT-1 & Doll et al.\ \cite{doll2026continualpretrainingbridgeperformance}  & 2e-5 & linear & 500 steps & 0.01 & 8192 & 2 \\
+CPT-2 & Labrak et al.\ \cite{labrak-etal-ß2024-biomistral} & 2e-5 & cosine & none      & 0.01 & 2048 & 2 \\
+CPT-3 & Custom                & 1e-5 & cosine & 50 steps  & 0.00 & 2048 & 2 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Hyperparameter configurations for the three Supervised Fine Tuning (SFT) conditions: two replicating published QLoRA configurations \cite{labrak-etal-ß2024-biomistral, medimind} and one custom configuration, all applied to Llama-3.1-8B-Instruct. The SFT data set consisted of 100,536 synthetic instruction–response examples. The best performing SFT configuration was used to further train each CPT model.}
+\label{tab:sft_configs}
+\begin{tabular}{@{} l l c c c c c c @{}}
+\toprule
+\textbf{Exp.} & \textbf{Reference} & \textbf{Rank} & \textbf{Alpha} & \textbf{LR} & \textbf{Schedule} & \textbf{Wt.\ decay} & \textbf{Epochs} \\
+\midrule
+SFT-1 & Labrak et al.\ \cite{labrak-etal-ß2024-biomistral}  & 16 & 16  & 2e-5 & cosine & 0.00 & 3 \\
+SFT-2 & Hashemi et al.\ \cite{medimind} & 32 & 32  & 2e-4 & linear & 0.01 & 3 \\
+SFT-3 & Custom                 & 64 & 128 & 2e-5 & cosine & 0.00 & 2 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\end{table}
+
+
+\subsection*{Retrieval Augmented Generation}\addcontentsline{toc}{subsection}{Retrieval Augmented Generation}
+
+Building on previous research demonstrating that retrieval-augmented generation (RAG) can improve the factual accuracy of domain-adapted large language models (LLMs), I investigated whether incorporating RAG could further enhance the performance of the best-performing instruction-tuned model \cite{medimind}. Consistent with the approach taken in the preceding experiments, three RAG configurations were evaluated: a custom retrieval pipeline developed and previously employed in a separate project, a pipeline adapted from Hashemi et al. \cite{medimind}, and a pipeline based on the practical recommendations of Bal and Puhan \cite{bal2026benchmarkingretrievalstrategiesbiomedical}. The detailed hyperparameters are summarized in Table~\ref{tab:rag-configs}.
+
+The custom pipeline used the previously described corpus chunks to construct its retrieval index. Each chunk was embedded locally using S-PubMedBert-MS-MARCO, a 768-dimensional biomedical sentence-transformer model, and stored alongside its text and metadata in ChromaDB, configured for cosine similarity search \cite{deka2022improved, chroma2026}. At inference time, queries were embedded using the same model, and the eight most similar chunks ($k=8$) were retrieved. This retrieval depth was selected based on previous findings suggesting diminishing returns beyond approximately ten retrieved passages \cite{yu2024rankrag}. Each retrieved chunk retained its source header including document name, chapter, section and page where possible. This enables the model to reference the original source without requiring a separate citation-generation step.
+
+The second pipeline was designed to reproduce the retrieval architecture described by Hashemi et al. \cite{medimind}. Documents were reconstructed from the existing corpus chunks and subsequently divided into 1,000-token chunks with a 200-token overlap, following the original study. Chunk embeddings were generated using the late-chunking approach with jina-embeddings-v3, a 1,024-dimensional embedding model \cite{sturua2024jinaembeddingsv3}. Unlike conventional chunk-level embedding, late chunking encodes the document before dividing its token-level representations into chunks, allowing each chunk embedding to incorporate broader document context \cite{medimind}. Specifically, the full document was encoded, and the embedding for each chunk was obtained by mean-pooling the hidden-state representations corresponding to its token span. At inference time, the eight most similar chunks ($k=8$) were retrieved using cosine similarity, maintaining the same retrieval depth as the custom configuration.
+
+The third pipeline implemented the cross-encoder reranking approach evaluated by Bal and Puhan \cite{bal2026benchmarkingretrievalstrategiesbiomedical}, which achieved the best performance among the retrieval strategies examined in their benchmark. The original corpus chunks were re-segmented using LangChain's RecursiveCharacterTextSplitter with cl100k-base tokenization, a chunk size of 512 tokens, and an overlap of 50 tokens \cite{langchain_recursivecharactertextsplitter}. The resulting chunks were embedded using OpenAI's text-embedding-3-small model and indexed in ChromaDB for cosine similarity search \cite{openai2024embeddings, chroma2026}. Retrieval followed a two-stage process. First, dense vector search identified the 30 most similar chunks ($k=30$). These candidates were then reranked using the cross-encoder model ms-marco-MiniLM-L-6-v2, which jointly evaluates each query–passage pair to estimate its relevance \cite{crossencoder2026}. The ten highest-scoring chunks ($k=10$) were retained as the final retrieval context. This resulted in a 3:1 ratio between the initial candidate pool and the final context size, consistent with the configuration reported in the original benchmark.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Retrieval configurations for the three RAG conditions evaluated. All conditions use the same generation model (SFT-3). Two configurations replicate published conditions \cite{medimind, bal2026benchmarkingretrievalstrategiesbiomedical} and one is a custom pipeline.}
+\label{tab:rag-configs}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{
+    >{\raggedright\arraybackslash}p{2.1cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Configuration} & \textbf{Chunking} & \textbf{Embedding model} & \textbf{Vector store} & \textbf{Retrieval} \\
+\midrule
+Custom
+  & pre-existing, section-aware, $\leq$4000 chars, no overlap
+  & S-PubMedBert-MS-MARCO
+  & ChromaDB (cosine)
+  & Dense, $k{=}8$ \\
+Hashemi et al. ~\cite{medimind}
+  & 1000 tokens, 200 overlap; late chunking
+  & jina-embeddings-v3
+  & FAISS (HNSW)
+  & Dense, $k{=}8$ \\
+Bal \& Puhan ~\cite{bal2026benchmarkingretrievalstrategiesbiomedical}
+  & 512 tokens, 50 overlap
+  & text-embedding-3-small
+  & ChromaDB (cosine)
+  & Dense, $k{=}30 \rightarrow$ rerank, $k{=}10$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\subsection*{Evaluation}\addcontentsline{toc}{subsection}{Evaluation}
+To evaluate the resulting models, Explanation Multiple-Choice Question Answering (e-MCQA) was employed \cite{mcqapaper}. Unlike conventional Multiple-Choice Question Answering (MCQA), which requires models to select the correct answer from a set of options, e-MCQA additionally requires a natural-language explanation justifying the selected answer. This allows the evaluation to assess both answer accuracy and the quality of the generated explanations. Given that the intended application is a tuberculosis (TB) research assistant capable of addressing scientific questions and providing well-supported explanations, e-MCQA was considered a more suitable evaluation framework than standard MCQA.
+
+Fig~\ref{fig:evaluation} provides an overview of the e-MCQA evaluation. First, the evaluation dataset was constructed from a held-out corpus of 200 scientific papers, comprising 3,477 text chunks that had been excluded from training. 960 question--answer pairs were generated, yielding a total of 960 evaluation questions. To maintain consistency with the SFT training data, the questions were generated using the same synthetic data generation procedure, adapted from BioInstruct \cite{bioinstruct}. Specifically, Llama-3.3-70B-Instruct was provided with a source text chunk and category-specific seed examples, and prompted to generate a question and corresponding answer grounded in the source material. Using the same generation approach helped maintain consistency in task structure and question style between the training and evaluation datasets, while the use of held-out source documents ensured that the evaluation questions were derived from previously unseen literature. Unlike BioInstruct, which employed GPT-based models for synthetic data generation, Llama-3.3-70B-Instruct was selected to enable local inference without incurring per-token API costs.
+
+A consequence of this held-out design, identified during RAG evaluation, is that the three retrieval indices described above (Table~\ref{tab:rag-configs}) are built from the same training corpus used for CPT and SFT data generation, and therefore exclude these same 200 held-out papers by construction. Because every e-MCQA question is grounded in one of the excluded documents, none of the three RAG configurations can retrieve the actual source passage for any evaluation question; retrieval is necessarily limited to related but distinct literature. The RAG results reported in this chapter should accordingly be read as a \textit{lower bound} on retrieval-augmented performance under this evaluation protocol. To quantify the effect of this exclusion, a second, \textit{upper-bound} retrieval index was additionally built for each of the three RAG configurations, identical in every respect except that the 3,477 held-out chunks were added back into the index, making the ground-truth source documents retrievable. Both the lower-bound and upper-bound RAG results are reported together in the Results chapter.
+
+The generated question--answer pairs were subsequently converted into multiple-choice questions using GPT-4o \cite{openai2024gpt4o}. For each question, GPT-4o was provided with the source text, question, and candidate answer, and tasked with generating three plausible but incorrect alternatives. The four answer options were designed to be comparable in length and tone to minimize superficial cues that could allow models to identify the correct answer without relying on scientific understanding. This process produced a dataset of 960 e-MCQA questions, which was used consistently across all model comparisons presented in this thesis.
+
+To reduce the influence of answer-position bias, the four answer choices were randomly shuffled before being presented to the models. Previous research has shown that LLMs can exhibit preferences for particular answer positions, independently of the content of the options \cite{mcqapaper}. A fixed random seed was therefore used across all evaluation conditions, ensuring that every model received the same question with the same ordering of answer choices. Each model was then prompted to select an answer and provide a natural-language explanation supporting its choice.
+
+Model responses were evaluated using GPT-4o as an automated evaluator, following the established practice of LLM-based evaluation in previous studies \cite{bioinstruct, harris2026healthyllmsbenchmarkingllm, mcqapaper}. The evaluation comprised two components: answer accuracy and explanation quality.
+
+To assess answer accuracy, GPT-4o was used to extract the selected answer from each model-generated response, which was subsequently compared with the ground-truth answer. Performance was primarily measured using penalized accuracy, following the scoring scheme proposed by \cite{panagoulias2024cognetmdevaluationframeworkdataset}. Under this scheme, correct answers receive a score of +1.0, incorrect answers incur a penalty of -0.5, and unanswered questions receive a score of 0.0. By penalizing incorrect responses, this metric discourages indiscriminate guessing and provides a more conservative assessment of model performance than conventional accuracy. Additionally, conventional accuracy was calculated as the proportion of questions for which the extracted answer matched the ground-truth answer.
+
+Explanation quality was assessed separately using GPT-4o, which evaluated each generated explanation against the corresponding reference explanation along four dimensions, following the evaluation approach of \cite{bioinstruct}. Factual accuracy (1--5) measured the scientific correctness of the tuberculosis-related information presented; coherence (1--5) assessed the logical structure and internal consistency of the explanation; naturalness (1--5) evaluated fluency and the extent to which the explanation resembled domain-appropriate scientific communication; and completeness (1--5) assessed whether the explanation adequately addressed the reasoning supporting the correct answer. Finally, statistical significance was assessed with paired two-sided $t$-tests \cite{bioinstruct}. Accuracy and penalized accuracy were treated as the primary outcomes and were additionally confirmed with an exact McNemar test (for the binary accuracy outcome) and a paper-level cluster-bootstrap 95\% confidence interval, since question-level scores from the same source paper are not strictly independent; the four GPT-4o-judged quality dimensions (factual accuracy, coherence, naturalness, completeness) were treated as secondary outcomes. Because each table reports multiple conditions across multiple metrics, $p$-values were adjusted for multiple comparisons within each table using the Holm step-down procedure (controlling the family-wise error rate) and the Benjamini-Hochberg procedure (controlling the false discovery rate); both raw and Holm-adjusted $p$-values are reported in the text, and a result is called statistically significant only on the basis of its Holm-adjusted value. Full results, including both adjustment procedures and the McNemar/bootstrap checks for every comparison, are available in \texttt{stats/} of the project repository. Together, these metrics provided a multidimensional assessment of model performance, capturing both the ability to identify correct answers and the quality of the explanations used to justify them.
+
+\begin{figure}[H]
+   \centering
+   \includegraphics[width=1\textwidth]{evaluation.png}
+    \caption{Overview of the explanation-based multiple-choice question answering (e-MCQA) evaluation pipeline, illustrating dataset construction, model inference, and automated assessment of answer accuracy and explanation quality using GPT-4o.}
+    \label{fig:evaluation}
+\end{figure}
+
+\subsection*{Alternative Evaluation - Recall and Question Answering}\addcontentsline{toc}{subsection}{Alternative Evaluation - Recall and Question Answering}
+Following the initial e-MCQA evaluation, a supplementary evaluation was conducted to investigate whether the observed performance of CPT and RAG was influenced by the nature of the evaluation tasks. While the primary evaluation dataset was more closely aligned with the supervised fine-tuning (SFT) data, emphasizing the interpretation of scientific methodologies, experimental results, and biological relationships, the supplementary evaluation dataset covered a broader range of cognitive levels, including factual knowledge recall. Previous studies reporting improvements from domain adaptation frequently employed medical question-answering benchmarks that emphasized the retrieval and application of factual knowledge. To investigate whether the effectiveness of CPT and RAG depended on the type of task being evaluated, an additional evaluation was performed using a more knowledge-oriented dataset.
+
+The supplementary evaluation set consists of $n=800$ multiple-choice questions grounded in the same held-out split of the TB corpus used for the primary evaluation (3,477 chunks drawn from 200 papers), which is disjoint from the CPT training data. Questions were generated with GPT-4o \cite{openai2024gpt4o}. Unlike the primary e-MCQA set, which consists entirely of reasoning- and critique-style questions, this evaluations et was more focused on knowledge recall and higher-order reasoning. Significance was assessed with paired $t$-tests against the relevant baseline, reported at $\alpha = 0.05$ and $\alpha = 0.01$ in the corresponding tables.
+
+This supplementary evaluation aimed to investigate whether differences in evaluation tasks could explain the discrepancies between the findings of this study and those reported in previous research. However, as the primary objective remained the development of a tuberculosis research assistant supporting scientific interpretation and critical analysis, the e-MCQA dataset was retained as the primary evaluation benchmark.
+
+\section*{Results}\addcontentsline{toc}{section}{Results}
+
+\subsection*{Continued pre-training doesn't significantly improve the base model}\addcontentsline{toc}{subsection}{Continued pre-training doesn't significantly improve the base model}
+
+Table~\ref{tab:cpt-results} presents the evaluation results for continued pretraining (CPT) before subsequent supervised fine-tuning. Three CPT configurations were evaluated: CPT-1, based on Doll et al. \cite{doll2026continualpretrainingbridgeperformance}; CPT-2, based on Labrak et al. \cite{labrak-etal-ß2024-biomistral}; and CPT-3, using a custom hyperparameter configuration. In each case, the CPT model weights were merged with those of the original Llama-3.1-8B-Instruct model using spherical linear interpolation (SLERP), and the resulting model was evaluated against the unmodified base model.
+
+None of the three CPT configurations achieved statistically significant differences relative to the base model in conventional or penalized accuracy (paired two-sided $t$-test; CPT-1: $p = 0.58$ and $p = 0.57$; CPT-2: $p = 0.21$ and $p = 0.22$; CPT-3: $p = 0.56$ and $p = 0.58$, respectively). Thus, CPT alone did not yield statistically significant improvements in multiple-choice answer accuracy under any of the evaluated configurations.
+
+Differences were observed, however, in the GPT-4o-evaluated response quality metrics. CPT-1 (Doll et al.) resulted in significantly lower completeness (raw $p = 0.0003$, Holm-adjusted $p = 0.0057$), while no significant differences were observed in the remaining quality metrics. In contrast, CPT-2 (Labrak et al.) achieved nominally significant improvements in factual accuracy, coherence, and naturalness (all raw $p < 0.001$); after Holm adjustment within this table, naturalness remains significant at $\alpha = 0.01$ ($p_{Holm} = 0.0089$), while factual accuracy ($p_{Holm} = 0.011$) and coherence ($p_{Holm} = 0.011$) remain significant only at $\alpha = 0.05$. No significant difference in completeness was observed for CPT-2. CPT-3 (Custom) showed no statistically significant differences from the base model across any of the evaluated metrics. Overall, the results indicate that CPT alone did not significantly improve answer correctness, and the improvements in response quality for CPT-2 (Labrak et al.) are more modest than the raw $p$-values alone suggest.
+
+\begin{table}[H]
+\centering
+\small
+\caption{CPT results (full-parameter CPT, SLERP-merged with Llama-3.1-8B-Instruct) on the evaluation set, Llama-3.1-8B. Significance from a paired two-sided $t$-test against base, matched by question id ($n=960$), Holm-adjusted within this table. Bold denotes a statistically significant difference from base (Holm-adjusted $p<0.05$); superscript denotes direction and tier ($^{+}$/$^{-}$: Holm-adjusted $p<0.05$; $^{++}$/$^{--}$: Holm-adjusted $p<0.01$).}
+\label{tab:cpt-results}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{} l c c c c c c @{}}
+\toprule
+\textbf{Condition} & \textbf{Acc.} & \textbf{Pen.\ acc.} & \textbf{Factual} & \textbf{Coherence} & \textbf{Naturalness} & \textbf{Completeness} \\
+\midrule
+Base Llama-3.1-8B-Instruct
+  & 0.770 & 0.658 & 4.740 & 4.801 & 4.831 & 4.609 \\
+CPT-1 + merge (Doll et al.~\cite{doll2026continualpretrainingbridgeperformance})
+  & 0.765 & 0.650 & 4.746 & 4.780 & 4.827 & \textbf{4.536}$^{--}$ \\
+CPT-2 + merge (Labrak et al.~\cite{labrak-etal-ß2024-biomistral})
+  & 0.784 & 0.679 & \textbf{4.795}$^{+}$ & \textbf{4.849}$^{+}$ & \textbf{4.878}$^{++}$ & 4.586 \\
+CPT-3 + merge (Custom)
+  & 0.776 & 0.667 & 4.726 & 4.772 & 4.802 & 4.571 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{Custom SFT Configuration Achieves the Best Overall Performance}\addcontentsline{toc}{subsection}{Custom SFT Configuration Achieves the Best Overall Performance}
+
+Table~\ref{tab:sft_eval_results} presents the evaluation results for the three SFT configurations. The model instruction-tuned using the custom hyperparameter configuration (SFT-3) achieves the highest scores across all evaluation metrics except completeness, outperforming both the published configurations and its base model, Llama-3.1-8B-Instruct. Relative to the base model, SFT-3's improvement in penalized accuracy (raw $p = 5.68 \times 10^{-3}$) and accuracy (raw $p = 4.09 \times 10^{-3}$) are statistically significant at $\alpha = 0.05$ after Holm adjustment within this table ($p_{Holm} = 0.040$ and $0.033$, respectively), but do not survive at the stricter $\alpha = 0.01$ threshold; both remain significant under Benjamini-Hochberg at $\alpha = 0.01$ ($p_{BH} = 0.0085$ and $0.0067$). The three quality metrics remain significant at $\alpha = 0.01$ even after Holm adjustment: factual accuracy ($p = 1.91 \times 10^{-5}$, $p_{Holm} = 2.87 \times 10^{-4}$), coherence ($p = 4.13 \times 10^{-5}$, $p_{Holm} = 5.78 \times 10^{-4}$), and naturalness ($p = 7.54 \times 10^{-5}$, $p_{Holm} = 9.80 \times 10^{-4}$). No statistically significant difference is observed in completeness (raw $p = 3.70 \times 10^{-2}$, $p_{Holm} = 0.22$), suggesting that these improvements are achieved without a statistically significant reduction in answer completeness.
+
+The two configurations based on published hyperparameters exhibit different performance patterns. SFT-1 (Labrak et al., 2024) achieves statistically significant improvements over the base model in factual accuracy, coherence, and naturalness (all Holm-adjusted $p<0.05$; coherence additionally survives at $\alpha=0.01$), but at the cost of a statistically significant reduction in completeness. In contrast, SFT-2 (Hashemi et al., 2025) fails to achieve statistically significant improvements on any metric and performs significantly worse in both penalized accuracy and completeness, both surviving Holm adjustment at $\alpha = 0.01$. Thus, SFT-3 is the only configuration that achieves statistically significant improvements over the base model without a statistically significant degradation in any evaluated metric, although its correctness-metric improvements are significant only at $\alpha=0.05$ once corrected for the other tests in this table.
+
+Direct pairwise comparisons among the SFT configurations further demonstrate the effectiveness of the custom hyperparameter configuration. SFT-3 achieves significantly higher penalized accuracy than both SFT-1 (raw $p = 2.16 \times 10^{-3}$, $p_{Holm} = 0.013$) and SFT-2 (raw $p = 1.76 \times 10^{-18}$, $p_{Holm} = 2.07 \times 10^{-16}$), while SFT-1 also significantly outperforms SFT-2 (raw $p = 2.34 \times 10^{-12}$, $p_{Holm} = 1.89 \times 10^{-10}$); all three comparisons survive Holm adjustment at $\alpha = 0.01$. Therefore, these results indicate that the custom hyperparameter configuration provides the most favorable performance among the evaluated SFT approaches, delivering consistent improvements over the base model while outperforming both configurations derived from published hyperparameter settings.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Evaluation results for the SFT-only conditions against the untouched base model Llama-3.1-8B-Instruct on the aligned-960 MCQ eval set ($n = 960$), scored by GPT-4o across penalized accuracy and four qualitative dimensions. Significance from a paired two-sided $t$-test against base, Holm-adjusted within this table. Superscripts denote direction and tier: $^{+}$/$^{-}$ for Holm-adjusted $p<0.05$, $^{++}$/$^{--}$ for $p<0.01$; unmarked values are not significantly different. Bold denotes the best result in each column.}
+\label{tab:sft_eval_results}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{} l c c c c c c @{}}
+\toprule
+\textbf{Condition} & \textbf{Accuracy} & \textbf{Pen.\ acc.} & \textbf{Factual} & \textbf{Coherence} & \textbf{Naturalness} & \textbf{Completeness} \\
+\midrule
+Llama-3.1-8B-Instruct
+  & 0.770 & 0.658 & 4.740 & 4.801 & 4.831 & \textbf{4.609} \\
+SFT-1 (Labrak et al.\ \cite{labrak-etal-ß2024-biomistral})
+  & 0.775 & 0.664 & 4.787$^{+}$ & 4.848$^{++}$ & 4.873$^{+}$ & 4.550$^{-}$ \\
+SFT-2 (Hashemi et al.\ \cite{medimind})
+  & 0.648$^{--}$ & 0.482$^{--}$ & 4.717 & 4.765 & 4.801 & 4.420$^{--}$ \\
+SFT-3 (Custom)
+  & \textbf{0.806}$^{+}$ & \textbf{0.710}$^{+}$ & \textbf{4.804}$^{++}$ & \textbf{4.855}$^{++}$ & \textbf{4.881}$^{++}$ & 4.568 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection*{CPT Provides No Additional Benefit Over Standalone SFT}\addcontentsline{toc}{subsection}{CPT Provides No Additional Benefit Over Standalone SFT}
+
+Tables~\ref{tab:cptsft-vs-base} and~\ref{tab:cptsft-vs-sft3} present the evaluation results for the three combined CPT and SFT configurations, compared against the unmodified Llama-3.1-8B-Instruct base model and SFT-3, respectively.
+
+Compared with the base model, none of the combined CPT and SFT configurations achieves statistically significant improvements in conventional or penalized accuracy. CPT-1 + SFT-3 (Doll et al.) and CPT-2 + SFT-3 (Labrak et al.) achieve statistically significant improvements in factual accuracy, coherence, and naturalness, all surviving Holm adjustment within this table at $\alpha = 0.01$. CPT-3 + SFT-3 (Custom), by contrast, shows raw improvements of similar magnitude in these three metrics (raw $p = 0.014$, $0.012$, and $0.0092$, respectively), but none survive Holm adjustment ($p_{Holm} = 0.12$, $0.12$, and $0.10$); its only effect that remains significant after correction is a reduction in completeness ($p_{Holm} = 0.023$, significant at $\alpha = 0.05$), whereas no significant differences in completeness are observed for CPT-1 + SFT-3 or CPT-2 + SFT-3. Although CPT-1 + SFT-3 achieves the highest numerical accuracy among the combined configurations, the improvement over the base model is not statistically significant. Thus, unlike SFT-3 alone, none of the combined configurations significantly improves answer correctness relative to the base model.
+
+A direct comparison with SFT-3 further shows that none of the combined CPT and SFT configurations achieves statistically significant improvements in conventional or penalized accuracy. CPT-3 + SFT-3 (Custom) performs significantly worse in both conventional accuracy (raw $p = 6.7 \times 10^{-6}$, $p_{Holm} = 1.2 \times 10^{-4}$) and penalized accuracy (raw $p = 7.4 \times 10^{-6}$, $p_{Holm} = 1.3 \times 10^{-4}$), both surviving Holm adjustment at $\alpha = 0.01$. CPT-1 + SFT-3 (Doll et al.) and CPT-2 + SFT-3 (Labrak et al.), by contrast, show no statistically significant differences in either correctness metric relative to SFT-3. Among the response quality metrics, a statistically significant improvement is observed only for naturalness in CPT-1 + SFT-3 (raw $p = 0.0022$, $p_{Holm} = 0.035$, significant at $\alpha = 0.05$). Overall, none of the evaluated CPT and SFT combinations demonstrates a statistically significant improvement in answer correctness over SFT-3 alone.
+
+\begin{table}[H]
+\centering
+\caption{CPT + SFT conditions compared against the untouched base model, Llama-3.1-8B, aligned-960 set. Significance is from a paired two-sided $t$-test against the base model, matched by question id ($n=960$), Holm-adjusted within this table. Superscript denotes direction and tier relative to base: $+$/$-$ for Holm-adjusted $p<0.05$, $++$/$--$ for $p<0.01$. Bold denotes the best result in each column.}
+\label{tab:cptsft-vs-base}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Condition} & \textbf{Acc.} & \textbf{Pen. acc.} & \textbf{Fact.} & \textbf{Coh.} & \textbf{Nat.} & \textbf{Compl.} \\
+\midrule
+Base Llama-3.1-8B-Instruct
+  & 0.770 & 0.658 & 4.740 & 4.801 & 4.831 & \textbf{4.609} \\
+CPT-1 + SFT-3 (Doll et al.~\cite{doll2026continualpretrainingbridgeperformance})
+  & \textbf{0.793} & \textbf{0.690} & \textbf{4.818}$^{++}$ & \textbf{4.875}$^{++}$ & \textbf{4.910}$^{++}$ & 4.591 \\
+CPT-2 + SFT-3 (Labrak et al.~\cite{labrak-etal-ß2024-biomistral})
+  & 0.787 & 0.683 & 4.809$^{++}$ & 4.862$^{++}$ & 4.902$^{++}$ & 4.578 \\
+CPT-3 + SFT-3 (Custom)
+  & 0.748 & 0.624 & 4.782 & 4.840 & 4.868 & 4.533$^{-}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{CPT + SFT conditions compared against the best standalone SFT model (SFT-3), Llama-3.1-8B, aligned-960 set. Significance from a paired two-sided $t$-test against SFT-3, matched by question id ($n=960$), Holm-adjusted within this table. Bold marks SFT-3 as the best-performing condition; superscript denotes direction and tier of a significant difference from SFT-3 ($+$/$-$: Holm-adjusted $p<0.05$; $++$/$--$: $p<0.01$).}
+\label{tab:cptsft-vs-sft3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{} l c c c c c c @{}}
+\toprule
+\textbf{Condition} & \textbf{Acc.} & \textbf{Pen.\ acc.} & \textbf{Factual} & \textbf{Coherence} & \textbf{Naturalness} & \textbf{Completeness} \\
+\midrule
+\textbf{SFT-3 (SFT-only, no CPT)}
+  & \textbf{0.806} & \textbf{0.710} & \textbf{4.804} & \textbf{4.855} & \textbf{4.881} & \textbf{4.568} \\
+CPT-1 + SFT-3 (Doll et al.~\cite{doll2026continualpretrainingbridgeperformance})
+  & 0.793 & 0.690 & 4.818 & 4.875 & 4.910$^{+}$ & 4.591 \\
+CPT-2 + SFT-3 (Labrak et al.~\cite{labrak-etal-ß2024-biomistral})
+  & 0.787 & 0.683 & 4.809 & 4.862 & 4.902 & 4.578 \\
+CPT-3 + SFT-3 (Custom)
+  & 0.748$^{--}$ & 0.624$^{--}$ & 4.782 & 4.840 & 4.868 & 4.533 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{RAG hurts the answer capabilities of SFT}\addcontentsline{toc}{subsection}{RAG hurts the answer capabilites of SFT}
+
+Table~\ref{tab:rag-results} presents the evaluation results for SFT-3 without retrieval and with three RAG configurations: RAG-1, a pipeline adapted from Hashemi et al. \cite{medimind}; RAG-2, a pipeline based on the recommendations of Bal and Puhan \cite{bal2026benchmarkingretrievalstrategiesbiomedical}; and RAG-3, a custom retrieval pipeline. None of the RAG configurations improved upon the baseline model. Instead, all three resulted in statistically significant performance reductions across every evaluated metric (paired two-sided $t$-test, $p < 0.01$, Holm-adjusted within this table). Unlike the comparisons in Tables~\ref{tab:cpt-results}-\ref{tab:cptsft-vs-sft3}, every one of these 18 effects is large enough (raw $p \le 2.3 \times 10^{-6}$) that none is affected by the correction. Depending on the retrieval configuration, conventional accuracy decreased by 9.0–10.5 percentage points, while penalized accuracy decreased by 13.5–15.6 percentage points.
+
+Despite differences in embedding models, chunking strategies, vector stores, and the additional cross-encoder reranking stage employed by RAG-2 (Bal and Puhan), no statistically significant differences in penalized accuracy were observed among the three RAG configurations (RAG-1 vs.\ RAG-2: $p = 0.778$; RAG-1 vs.\ RAG-3: $p = 0.267$; RAG-2 vs.\ RAG-3: $p = 0.388$). Thus, all three retrieval approaches exhibited comparable penalized accuracy, with none providing a statistically significant advantage over the others.
+
+As described in the Methods section, the retrieval indices underlying Table~\ref{tab:rag-results} exclude the 200 papers the e-MCQA questions are grounded in, so these results represent a \textit{lower bound} on RAG performance: none of the three configurations could ever retrieve the ground-truth source passage. An \textit{upper-bound} re-evaluation, using retrieval indices that include the held-out documents, was conducted to isolate how much of this performance reduction is attributable to this structural retrieval gap rather than to RAG itself.
+
+\begin{table}[H]
+\centering
+\small
+\caption{RAG evaluation results on the aligned-960 set, generation model held constant (SFT-3). Significance is from a paired two-sided $t$-test against the no-RAG SFT-3, matched by question id ($n=960$), Holm-adjusted within this table. Bold denotes the best result in each column; \textsuperscript{--} denotes a condition significantly worse than baseline (Holm-adjusted $p<0.01$). All three RAG conditions are significantly worse on every metric.}
+\label{tab:rag-results}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}Xcccccc}
+\toprule
+\textbf{Condition} & \textbf{Acc.} & \textbf{Pen. acc.} & \textbf{Factual} & \textbf{Coherence} & \textbf{Naturalness} & \textbf{Completeness} \\
+\midrule
+\textbf{No RAG SFT-3}
+  & \textbf{0.806} & \textbf{0.710} & \textbf{4.804} & \textbf{4.855} & \textbf{4.881} & \textbf{4.568} \\
+RAG-1 (Hashemi et al. ~\cite{medimind})
+  & 0.716\textsuperscript{--} & 0.575\textsuperscript{--} & 4.693\textsuperscript{--} & 4.752\textsuperscript{--} & 4.776\textsuperscript{--} & 4.354\textsuperscript{--} \\
+RAG-2 (Bal \& Puhan ~\cite{bal2026benchmarkingretrievalstrategiesbiomedical})
+  & 0.709\textsuperscript{--} & 0.570\textsuperscript{--} & 4.705\textsuperscript{--} & 4.750\textsuperscript{--} & 4.786\textsuperscript{--} & 4.352\textsuperscript{--} \\
+RAG-3 (Custom)
+  & 0.701\textsuperscript{--} & 0.554\textsuperscript{--} & 4.678\textsuperscript{--} & 4.734\textsuperscript{--} & 4.770\textsuperscript{--} & 4.312\textsuperscript{--} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{RAG-2, but not CPT, yields significantly better performance when evaluation is focused on recall and question answering}\addcontentsline{toc}{subsection}{RAG-2, but not CPT, yields significantly better performance when evaluation is focused on recall and question answering}
+
+The supplementary evaluation revealed a different performance pattern compared with the primary e-MCQA evaluation, although it is weaker than it first appears once multiple comparisons are accounted for. All three CPT configurations achieved numerically higher scores than the base model across all evaluated metrics (Table~\ref{tab:cpt-oldeval}), and before correction several of these differences had raw $p<0.05$: CPT-2's (Labrak et al. \cite{labrak-etal-ß2024-biomistral}) accuracy improvement (0.891 vs. 0.873, raw $p=0.036$); CPT-1's (Doll et al. \cite{doll2026continualpretrainingbridgeperformance}) factual accuracy (4.609 vs. 4.555, raw $p=0.025$) and coherence (4.790 vs. 4.753, raw $p=0.014$); and all three configurations' naturalness improvements (raw $p=0.0037$-$0.0066$). However, this table tests 18 comparisons (3 conditions $\times$ 6 metrics) against only $n=800$ paired questions, and once Holm-adjusted within the table, none of these effects survives at $\alpha=0.05$ (Holm-adjusted $p$ ranges from 0.067 to 0.46). No statistically significant improvements remain for penalized accuracy or completeness either. CPT-3 (Custom) achieved the highest naturalness (4.870) and completeness (4.570) scores numerically, but neither reaches significance after correction.
+
+The RAG configurations exhibited more varied performance relative to the SFT-3 baseline (Table~\ref{tab:rag-oldeval-vs-sft3}), and here several effects do survive correction. RAG-2 (Bal \& Puhan \cite{bal2026benchmarkingretrievalstrategiesbiomedical}) achieved the highest scores across all six evaluated metrics, including accuracy (0.921), penalized accuracy (0.885), and factuality (4.616), compared with 0.885, 0.829, and 4.510 for SFT-3, respectively. The accuracy and penalized-accuracy improvements remain significant after Holm adjustment within this table at $\alpha=0.01$ ($p_{Holm}=0.0026$ and $0.0012$); the factuality improvement is significant only at $\alpha=0.05$ once corrected (raw $p=0.0009$, $p_{Holm}=0.014$). The increases in coherence (4.758), naturalness (4.843), and completeness (4.544) were not statistically significant, raw or adjusted. RAG-3 (Custom) also improved accuracy (0.899), penalized accuracy (0.851), and factuality (4.561) relative to SFT-3, although none of these improvements reached statistical significance. In contrast, RAG-1 (Hashemi et al. \cite{medimind}) performed worse than SFT-3 across all evaluated metrics, but after Holm adjustment only the reduction in completeness remains significant, and only at $\alpha=0.05$ (raw $p=0.00085$, $p_{Holm}=0.014$); the apparent raw-significant reductions in coherence (raw $p=0.030$) and naturalness (raw $p=0.0089$) do not survive correction ($p_{Holm}=0.38$ and $0.13$). Overall, once multiple-comparison correction is applied, the clearest surviving finding from this supplementary evaluation is that RAG-2 improves answer correctness over SFT-3 on this recall-oriented dataset; the broader claim that CPT or RAG-1 shift performance here is not well supported once the number of comparisons is accounted for. As with Table~\ref{tab:rag-results}, these retrieval indices exclude the 200 held-out papers underlying both evaluation sets, so Table~\ref{tab:rag-oldeval-vs-sft3} is likewise a lower-bound result; the corresponding upper-bound re-evaluation is reported alongside it below.
+
+
+
+\begin{table}[H]
+\centering
+\small
+\caption{Performance comparison of the base model and three continued pre-training (CPT) configurations on the supplementary recall-oriented evaluation dataset. Significance is from a paired $t$-test, Holm-adjusted within this table ($^{+}$: $p<0.05$, $^{++}$: $p<0.01$); none of the raw-significant differences in this table survives Holm adjustment. Bold denotes the best result in each column.}
+\label{tab:cpt-oldeval}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{} l c c c c c c @{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Pen.\ Accuracy} & \textbf{Factual} & \textbf{Coherence} & \textbf{Naturalness} & \textbf{Completeness} \\
+\midrule
+Llama-3.1-8B-Instruct
+  & 0.873 & 0.816 & 4.555 & 4.753 & 4.834 & 4.524 \\
+CPT-1 (Doll et al.~\cite{doll2026continualpretrainingbridgeperformance})
+  & 0.885 & 0.834 & \textbf{4.609} & \textbf{4.790} & 4.867 & 4.532 \\
+CPT-2 (Labrak et al.~\cite{labrak-etal-ß2024-biomistral})
+  & \textbf{0.891} & \textbf{0.841} & 4.600 & 4.786 & 4.867 & 4.559 \\
+CPT-3 (Custom)
+  & 0.885 & 0.830 & 4.599 & 4.782 & \textbf{4.870} & \textbf{4.570} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption[RAG results on the supplementary recall evaluation compared with SFT-3]{Performance comparison of the SFT-only model (SFT-3) and three RAG configurations layered on top of it (all using the SFT-3 generator) on the supplementary recall-oriented evaluation dataset. Significance is from a paired $t$-test against SFT-3, Holm-adjusted within this table: $^{+}p<0.05$, $^{++}p<0.01$ significantly better; $^{-}p<0.05$, $^{--}p<0.01$ significantly worse. Bold denotes the best result in each column.}
+\label{tab:rag-oldeval-vs-sft3}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{} l c c c c c c @{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Pen.\ Accuracy} & \textbf{Factual} & \textbf{Coherence} & \textbf{Naturalness} & \textbf{Completeness} \\
+\midrule
+SFT-3 (no RAG)
+  & 0.885 & 0.829 & 4.510 & 4.736 & 4.838 & 4.506 \\
+RAG-1 (Hashemi et al.~\cite{medimind})
+  & 0.873 & 0.810 & 4.487 & 4.691 & 4.800 & 4.410$^{-}$ \\
+RAG-2 (Bal \& Puhan~\cite{bal2026benchmarkingretrievalstrategiesbiomedical})
+  & \textbf{0.921}$^{++}$ & \textbf{0.885}$^{++}$ & \textbf{4.616}$^{+}$ & \textbf{4.758} & \textbf{4.843} & \textbf{4.544} \\
+RAG-3 (Custom)
+  & 0.899 & 0.851 & 4.561 & 4.719 & 4.822 & 4.471 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Discussion}\addcontentsline{toc}{section}{Discussion}
+
+\subsection*{Summary of main findings}\addcontentsline{toc}{subsection}{Summary of main findings}
+
+The aim of this study was to develop a domain-specific large language model (LLM) to support \textit{Mycobacterium tuberculosis} research and identify a suitable adaptation pipeline. Different configurations of continued pre-training (CPT), supervised fine-tuning (SFT), and retrieval-augmented generation (RAG) were explored and evaluated.
+
+CPT did not significantly improve answer accuracy, although some configurations improved aspects of response quality. In contrast, the custom SFT-3 configuration improved nearly all evaluated metrics compared with the base model and outperformed the combined CPT-SFT configurations. Adding RAG generally reduced performance on the primary benchmark.
+
+Overall, standalone SFT-3 emerged as the most suitable configuration for the proposed tuberculosis research assistant, as neither CPT nor RAG provided consistent additional benefits on the primary evaluation benchmark. These findings suggest that a relatively simple instruction-tuning pipeline may be sufficient for the intended application.
+
+\subsection*{CPT shows a directional, but not statistically confirmed, benefit for domain-specific knowledge recall}\addcontentsline{toc}{subsection}{CPT shows a directional, but not statistically confirmed, benefit for domain-specific knowledge recall}
+
+Continual pre-training (CPT) did not yield a statistically significant improvement in accuracy compared to the base model, Llama-3.1-8B-Instruct, despite improvements in other evaluation metrics. One possible explanation is the relatively limited size of the training corpus, comprising approximately 27,000 documents and 173 million tokens. In comparison, Labrak et al. \cite{labrak-etal-ß2024-biomistral} used approximately 3 billion tokens, Thulke et al. \cite{thulke2024climategptaisynthesizinginterdisciplinary} used 4.2 billion tokens, and Doll et al. \cite{doll2026continualpretrainingbridgeperformance} employed 7.3 million documents. Thus, the corpus used in this study was approximately 17 times smaller in token count than the smallest token-based corpus reported in these studies. A larger corpus might therefore have enabled more extensive domain adaptation. This is consistent with scaling laws relating training data volume to language-modeling performance, which have also been investigated in the context of domain-specific CPT \cite{que2024dcptlawdomainspecificcontinual, kaplan2020scalinglawsneurallanguage}. However, these relationships do not necessarily imply improved reasoning capabilities. Nevertheless, the observed improvements in factual correctness, coherence, and naturalness suggest that CPT influenced model behavior, even without a statistically significant improvement in accuracy.
+
+This discrepancy may be explained by the nature of the evaluation tasks, which required interpreting scientific methodologies and experimental results rather than merely retrieving factual knowledge. CPT may have improved the model's familiarity with domain-specific concepts and terminology without strengthening its ability to apply this knowledge to scientific reasoning. This distinction is supported by Porada et al. \cite{porada-etal-2022-pre}, who found that generalization does not improve over the course of pre-training from scratch, suggesting that commonsense knowledge is acquired from surface-level co-occurrence patterns rather than induced, systematic reasoning. Although their study examined masked language models, the findings illustrate that knowledge acquisition and reasoning generalization are not necessarily equivalent.
+
+To further investigate this hypothesis, the models were evaluated on a supplementary dataset emphasizing factual scientific knowledge recall and question answering. CPT's numerical improvements over the base model were larger on this dataset than on the primary e-MCQA benchmark, which is directionally consistent with the hypothesis that CPT may be more effective at improving domain-specific knowledge recall than scientific reasoning. However, once Holm-corrected for the 18 comparisons in Table~\ref{tab:cpt-oldeval}, none of these improvements reaches statistical significance at $n=800$ (see Results), so this pattern should be read as suggestive rather than as confirmed statistical support, and the apparent explanation for why previous studies reported greater benefits from CPT on medical question-answering benchmarks remains speculative. Differences in dataset composition, question difficulty, and task characteristics further make it difficult to attribute any observed performance differences exclusively to the distinction between factual recall and scientific reasoning. A larger supplementary evaluation set, powered to detect effects of this size after correction, would be necessary to confirm this hypothesis.
+
+Overall, the limited training corpus and the nature of the primary evaluation tasks may jointly explain the absence of a statistically significant improvement in accuracy. Since CPT did not demonstrate a meaningful advantage on the benchmark most closely reflecting the intended capabilities of the tuberculosis research assistant, it was not pursued further in this study.
+
+\subsection*{A custom SFT pipeline is the best option for a tuberculosis research assitant}\addcontentsline{toc}{subsection}{A custom SFT pipeline is the best option for a tuberculosis research assitant}
+The custom supervised fine-tuning (SFT-3) pipeline employing QLoRA significantly outperformed the base model and all other evaluated configurations, although, after correcting for the multiple comparisons in Table~\ref{tab:sft_eval_results}, the correctness-metric improvement over base is significant at $\alpha=0.05$ rather than the stricter $\alpha=0.01$ (see Results); the pairwise advantage over SFT-1 and SFT-2 remains significant at $\alpha=0.01$ regardless. This finding is consistent with previous studies demonstrating the effectiveness of SFT for domain adaptation \cite{bioinstruct, pareja2024unveilingsecretrecipeguide, khosa2026developmentpreliminaryevaluationdomainspecific, medimind, belmadani2026tradeoffsmedicalllmadaptation}. The strong performance of SFT-3 may also be explained by the close alignment between the training data and the evaluation tasks, as Tran et al. \cite{bioinstruct} demonstrated that instruction tuning yields the greatest improvements when training and evaluation tasks are similar.
+
+The SFT instructions were designed to develop capabilities in scientific interpretation and experimental analysis, which are central to the intended application of the tuberculosis research assistant. As these tasks reflect the scientific interpretation and experimental analysis capabilities targeted by the proposed tuberculosis research assistant, SFT-3 was selected as the final model based on its superior performance on the primary evaluation benchmark.
+
+\subsection*{CPT + SFT offers no additional benefit over SFT alone}\addcontentsline{toc}{subsection}{CPT + SFT offers no additional benefit over SFT alone}
+Combining continued pre-training with supervised fine-tuning did not improve performance compared with SFT alone on the primary e-MCQA benchmark. This finding is consistent with Belmadani et al. \cite{belmadani2026tradeoffsmedicalllmadaptation}, who reported that instruction tuning offers a favorable trade-off between performance and computational efficiency, often matching or even outperforming approaches combining CPT and SFT. As discussed previously, the supplementary evaluation suggested that CPT may be more beneficial for tasks emphasizing factual knowledge recall and question answering. Therefore, combining CPT and SFT might yield greater improvements on such tasks, particularly when larger CPT training corpora are available. However, these potential benefits must be weighed against the additional computational cost. Belmadani et al. \cite{belmadani2026tradeoffsmedicalllmadaptation} suggest that combining both approaches is primarily justified when maximizing performance takes precedence over computational efficiency. Given the inferior performance of CPT + SFT in this study and the additional computational resources required, SFT alone was considered the more suitable approach for developing the final tuberculosis research assistant.
+
+\subsection*{RAG introduced noise}\addcontentsline{toc}{subsection}{RAG introduced noise}
+The integration of retrieval-augmented generation (RAG) resulted in a decline in SFT-3 performance on the primary e-MCQA benchmark. This finding contrasts with previous studies that have reported improvements in accuracy following the incorporation of RAG \cite{medimind, khosa2026developmentpreliminaryevaluationdomainspecific}. However, the supplementary evaluation revealed a more variable performance pattern. After Holm correction within Table~\ref{tab:rag-oldeval-vs-sft3}, RAG-2 retains statistically significant improvements in accuracy and penalized accuracy ($\alpha=0.01$) and factuality ($\alpha=0.05$), while RAG-1's apparent reductions in coherence and naturalness do not survive correction and only its reduction in completeness remains significant ($\alpha=0.05$). These findings suggest that the effectiveness of RAG depends on both the retrieval configuration and the nature of the evaluation questions, with the more recall-oriented supplementary dataset revealing a different, though more modest than initially apparent, performance pattern compared with the primary e-MCQA benchmark.
+
+Another possible explanation for the observed performance decline is that SFT-3 was already well adapted to the tasks assessed by the primary benchmark, such that introducing retrieved information may have added irrelevant or distracting context rather than providing useful supplementary knowledge. This explanation is consistent with previous research demonstrating that RAG does not consistently improve medical LLM performance and can, in some cases, be detrimental. For example, a study evaluating RAG with MMed-Llama-3-8B on PubMedQA reported substantial performance degradation due to distracting or contradictory information in the retrieved context \cite{rahatelal}. Similarly, another study found that the benefits of retrieval were inconsistent, particularly for smaller language models, which may have greater difficulty effectively integrating additional contextual information \cite{nourbakhsh2026retrievaldoesnthelplargescale}. Together, these findings suggest that retrieved information can interfere with a model's existing capabilities when the additional context is not effectively utilized. This may explain the reduced performance observed when RAG was applied to SFT-3.
+
+Given that RAG reduced SFT-3 performance on the benchmark most closely aligned with the intended use case of the tuberculosis research assistant, and that its benefits were primarily observed in supplementary knowledge-recall tasks, RAG was not included in the final model configuration. This decision prioritized performance on tasks most relevant to the assistant's intended research applications over improvements in general factual question answering.
+
+
+\subsection*{Limitations}\addcontentsline{toc}{subsection}{Limitations}
+This master's thesis has several limitations. First, the evaluation dataset was entirely synthetic. While previous studies have used established multiple-choice question-answering (MCQA) benchmarks, this study employed Llama-3.3-70B-Instruct to generate instruction-tuning data, which was subsequently used to construct multiple-choice questions using GPT-4o \cite{belmadani2026tradeoffsmedicalllmadaptation, doll2026continualpretrainingbridgeperformance, bioinstruct}. Although tuberculosis-specific question sets are publicly available (e.g., \cite{Dastani2025, Liu2026}), they are relatively small, primarily clinically focused, and not aligned with the scientific interpretation and experimental analysis tasks targeted by the proposed tuberculosis research assistant. Furthermore, although the evaluation questions were derived from scientific publications excluded from training, the synthetic generation process followed a methodology similar to that used for constructing the SFT dataset. This may have introduced similarities in question structure and task characteristics, potentially favoring instruction-tuned models.
+
+Another limitation concerns the use of GPT-4o as an automated evaluator instead of human domain experts. Although LLM-based evaluation is widely established, it can introduce systematic biases and may not fully align with human judgments \cite{bioinstruct, doll2026continualpretrainingbridgeperformance}. In particular, GPT-based evaluators may favor responses that resemble their own linguistic style or reasoning patterns rather than improvements that human experts would consider scientifically meaningful \cite{doll2026continualpretrainingbridgeperformance}.
+
+Furthermore, the evaluation is constrained by the nature of MCQA itself. Although MCQA is widely used to evaluate LLM performance, it has limitations in assessing complex reasoning and the ability to construct independent explanations \cite{mcqapaper}. Similar limitations have been recognized in educational assessment, where essay-style responses are often preferred for evaluating higher-order reasoning skills. While the e-MCQA approach used in this study provides additional information beyond conventional MCQA, it remains a structured evaluation task that does not fully reflect the complexity of real-world scientific research. Consequently, its ability to assess the broader capabilities required of a tuberculosis research assistant remains limited.
+
+The experimental scope represents another limitation. Only three configurations were investigated for each domain-adaptation approach, restricting the exploration of alternative hyperparameters and training strategies. A more extensive investigation could identify configurations that achieve further performance improvements for the proposed tuberculosis research assistant. Additionally, all experiments were conducted using a single general-purpose base model, Llama-3.1-8B-Instruct. Future studies could investigate whether the proposed adaptation pipeline produces similar improvements when applied to other general-purpose models or models that have already undergone biomedical pre-training.
+
+Additionally, the RAG evaluation revealed a structural limitation in the retrieval indices themselves: because the indices are built from the same training corpus from which the 200 e-MCQA source papers were held out, none of the three RAG configurations could ever retrieve the actual ground-truth passage for an evaluation question, and the lower-bound results reported above may therefore understate the performance retrieval-augmented generation could achieve when the relevant source document is retrievable. An upper-bound re-evaluation, using retrieval indices that include the held-out documents, was conducted to quantify this gap. Beyond this specific issue, the RAG evaluation still focused on the quality of generated responses without separately scoring retrieval quality in isolation (e.g., whether the retrieved chunks were themselves relevant), so it remains unclear how much of any remaining performance difference reflects the retrieval step versus the model's ability to incorporate retrieved context. A dedicated evaluation of retrieval quality could provide further insight into this question.
+
+Finally, the domain-specific corpus was subject to limitations related to publication availability, search query selection, full-text accessibility, and the distribution of research topics within the collected literature. As a result, certain areas of tuberculosis research may be underrepresented, potentially limiting the diversity and completeness of the domain-specific knowledge incorporated during model adaptation.
+
+\section*{Conclusion}\addcontentsline{toc}{section}{Conclusion}
+This thesis investigated different domain-adaptation strategies for developing a large language model to support tuberculosis research, with a particular focus on Mtb. The results demonstrated that supervised fine-tuning (SFT) was the most effective approach for the primary evaluation tasks, improving both answer accuracy and response quality compared with the original Llama-3.1-8B-Instruct model. In contrast, continued pre-training (CPT) and its combination with SFT provided no significant additional improvements, while retrieval-augmented generation (RAG) reduced performance on the primary evaluation benchmark. The supplementary evaluation showed a directional, but after correcting for multiple comparisons not statistically confirmed, benefit of CPT for tasks requiring factual knowledge recall; on the same supplementary benchmark, one RAG configuration (RAG-2) did show a statistically significant improvement over SFT-3.
+
+Overall, these findings suggest that task-specific instruction tuning can be an effective approach to developing specialized scientific research assistants without necessarily requiring additional pre-training or external knowledge retrieval. Although the results are promising, further evaluation with domain experts and real-world research tasks is needed to assess the model's practical usefulness and reliability.
+
+\section*{Acknowledgments}\addcontentsline{toc}{section}{Acknowledgments}
+
+First, I would like to thank the University of California San Diego for providing me with the opportunity to spend a year abroad and work on this exciting research project. I am especially grateful to Adrian Jinich, my thesis advisor and first examiner, for welcoming me into the Jinich Lab and making this research opportunity possible. Throughout the project, I greatly appreciated his guidance, encouragement, and openness to my ideas, as well as his confidence in the project's vision and his valuable feedback throughout its development. I would also like to thank all members of the Jinich Lab for generously sharing their knowledge, offering assistance whenever needed, and contributing to the development of the seed examples for the instruction-tuning dataset used in this research.
+
+I am equally grateful to the University of Potsdam and its teaching staff for providing the academic environment, coursework, and knowledge that formed the foundation of my master's studies. In particular, I would like to thank Zoran Nikoloski, my second examiner, whose dedication to the master's program, high academic standards, and critical approach to teaching have continually challenged me to think more deeply, question my assumptions, and hold my own work to a higher standard.
+
+Beyond academia, I would like to express my gratitude to two mentors who have played an important role in my professional development. 
+
+I am deeply grateful to Michael Noack, my team lead during my time as a working student at Countr GmbH. Despite my lack of prior programming experience, he recognized potential in me, advocated for me within the company, and gave me the freedom to explore my interest in artificial intelligence. His trust in my abilities, long before I had the experience to justify it, encouraged me to pursue new challenges and grow both personally and professionally. I am equally thankful for his empathy and understanding as I navigated the demands of a full-time master's program alongside part-time work. His willingness to share his own experiences and his continued support of my academic pursuits made this journey considerably easier.
+
+I would also like to thank Varghese “Abe” Abraham, who recognized my need for guidance in navigating the American professional landscape. He generously invested his time in coaching me, and connecting me with professionals in the field. Despite the demands of his schedule as a founder, he consistently made time to support my professional development. Through his encouragement, uplifting words, and genuine belief in my skill set, he gradually helped me build my confidence.
+
+On a personal note, I would like to express my heartfelt gratitude to those who have been my support system throughout this journey. I am especially thankful to my partner Onyedikachi Eke, whose unwavering optimism, patience, and encouragement have made the past three years not only easier to navigate, but also a joy to experience. I am equally grateful to the wonderful women in my life: Victoria Lipkina, Luisa Stilke, Emma Pauck, Amanda Yuan, Stephanie Cortez, Debora Tessou, Rabiatu Bah, Michelle Sarucco, Hilal Suvari, Juliana Gabel, Madleen Fietkau and Melis. Their friendship has made even the most challenging times feel lighter. I cannot imagine having made it through this journey without this support system, and I am endlessly grateful for the love, strength, and happiness they have brought into my life.
+
+Finally, my deepest gratitude belongs to my parents, whose sacrifices made this journey possible. My mother had to leave school after elementary education to help support her family financially in rural Turkey, yet she never stopped encouraging and supporting my own academic aspirations. Through her strength, determination, and resilience, she taught me what it means to be a strong woman who stands up for herself and pursues her ambitions, even in the face of adversity. I am equally grateful to my father, who immigrated to Germany as a teenager and has worked tirelessly ever since. Through years of physically demanding labor, often at the expense of his own health, he dedicated himself to providing a better life and greater opportunities for me and my sisters.
+
+Neither of my parents had the opportunities that I have been fortunate enough to pursue, yet they sacrificed so much to ensure that I would. I would not be where I am today, nor would I have achieved what I have, without their unwavering love, support, and sacrifices. This master's thesis is as much theirs as it is mine.
+\bibliography{references}
+
+\end{document}
