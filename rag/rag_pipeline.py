@@ -261,3 +261,91 @@ def query_direct(question: str, model_path: str, tokenizer_path: Optional[str] =
 
     input_len = inputs["input_ids"].shape[1]
     return tokenizer.decode(outputs[0][input_len:], skip_special_tokens=True).strip()
+
+
+def _stream_generate(model, tokenizer, inputs, max_new_tokens: int, stop_event=None):
+    """Run model.generate in a background thread and yield decoded text pieces
+    as tokens are produced. Setting stop_event aborts generation early (used
+    when the browser disconnects)."""
+    import threading
+    from transformers import StoppingCriteria, StoppingCriteriaList, TextIteratorStreamer
+
+    class _Stop(StoppingCriteria):
+        def __call__(self, input_ids, scores, **kw):
+            return bool(stop_event and stop_event.is_set())
+
+    streamer = TextIteratorStreamer(tokenizer, skip_prompt=True, skip_special_tokens=True)
+
+    def _run():
+        with torch.no_grad():
+            model.generate(
+                **inputs,
+                max_new_tokens=max_new_tokens,
+                do_sample=False,
+                temperature=None,
+                top_p=None,
+                pad_token_id=tokenizer.pad_token_id,
+                streamer=streamer,
+                stopping_criteria=StoppingCriteriaList([_Stop()]),
+            )
+
+    t = threading.Thread(target=_run, daemon=True)
+    t.start()
+    try:
+        for piece in streamer:
+            yield piece
+    finally:
+        if stop_event is not None:
+            stop_event.set()
+        t.join()
+
+
+def _prep_inputs(tokenizer, model, messages):
+    prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=4096)
+    return {k: v.to(model.device) for k, v in inputs.items()}
+
+
+def query_direct_stream(question: str, model_path: str, tokenizer_path: Optional[str] = None,
+                        adapter_path: Optional[str] = None, max_new_tokens: int = 512,
+                        stop_event=None):
+    """Streaming version of query_direct: yields text pieces."""
+    canned = _chitchat_reply(question)
+    if canned is not None:
+        yield canned
+        return
+    model, tokenizer = load_generator(model_path, tokenizer_path, adapter_path)
+    messages = [
+        {"role": "system", "content": DIRECT_SYSTEM_PROMPT},
+        {"role": "user", "content": f"Question: {question}\n\n{FORMAT_REMINDER}\n\nAnswer:"},
+    ]
+    yield from _stream_generate(model, tokenizer, _prep_inputs(tokenizer, model, messages),
+                                max_new_tokens, stop_event)
+
+
+def query_rag_stream(question: str, model_path: str, tokenizer_path: Optional[str] = None,
+                     adapter_path: Optional[str] = None, top_k: int = RAG_TOP_K,
+                     max_new_tokens: int = 512, stop_event=None):
+    """Streaming version of query_rag. First yields ("sources", retrieved_docs),
+    then ("text", piece) for each generated piece."""
+    canned = _chitchat_reply(question)
+    if canned is not None:
+        yield ("sources", [])
+        yield ("text", canned)
+        return
+    model, tokenizer = load_generator(model_path, tokenizer_path, adapter_path)
+    retrieved = retrieve(question, top_k=top_k)
+    yield ("sources", retrieved)
+    context = build_context(retrieved)
+    user_content = (
+        f"Context:\n{context}\n\nQuestion: {question}\n\n{FORMAT_REMINDER}\n\nAnswer:"
+        if context else
+        f"Question: {question}\n\n{FORMAT_REMINDER}\n\nAnswer:"
+    )
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user_content},
+    ]
+    for piece in _stream_generate(model, tokenizer, _prep_inputs(tokenizer, model, messages),
+                                  max_new_tokens, stop_event):
+        yield ("text", piece)

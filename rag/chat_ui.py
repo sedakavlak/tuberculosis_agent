@@ -19,13 +19,15 @@ one 8B model instance can't safely serve two concurrent .generate() calls.
 """
 
 import argparse
+import json
 import os
 import secrets
 import threading
 
 from flask import Flask, Response, jsonify, request
 
-from rag_pipeline import load_generator, load_vectorstore, query_direct, query_rag
+from rag_pipeline import (load_generator, load_vectorstore, query_direct, query_rag,
+                          query_direct_stream, query_rag_stream)
 from chat_rag import DEFAULT_MODEL, DEFAULT_ADAPTER
 
 app = Flask(__name__)
@@ -182,17 +184,36 @@ async function ask(){
   addRow('user', esc(question));
   const loading = addRow('bot', '<span class="label">assistant</span><div class="dots"><span></span><span></span><span></span></div>');
   try{
-    const r = await fetch('/api/ask', {method:'POST', headers:{'Content-Type':'application/json'},
+    const r = await fetch('/api/ask_stream', {method:'POST', headers:{'Content-Type':'application/json'},
                                         body: JSON.stringify({question})});
-    const data = await r.json();
-    if(!r.ok){ loading.innerHTML = '<span class="label">assistant</span><span class="err">Error: ' + esc(data.error || r.statusText) + '</span>'; return; }
-    let html = '<span class="label">assistant</span>' + renderMd(data.answer);
-    if(data.sources && data.sources.length){
-      html += '<details class="sources"><summary>' + data.sources.length + ' retrieved passages</summary>' +
-        data.sources.map(s => '<div class="src"><b>' + esc(s.document_name) + '</b> <span class="pg">p.' + esc(String(s.page)) +
-          '</span><br>' + esc(s.snippet) + '…</div>').join('') + '</details>';
+    if(!r.ok){ const d = await r.json().catch(()=>({})); loading.innerHTML = '<span class="label">assistant</span><span class="err">Error: ' + esc(d.error || r.statusText) + '</span>'; return; }
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = '', text = '', sources = [];
+    const render = () => {
+      let html = '<span class="label">assistant</span>' + renderMd(text);
+      if(sources.length){
+        html += '<details class="sources"><summary>' + sources.length + ' retrieved passages</summary>' +
+          sources.map(s => '<div class="src"><b>' + esc(s.document_name) + '</b> <span class="pg">p.' + esc(String(s.page)) +
+            '</span><br>' + esc(s.snippet) + '…</div>').join('') + '</details>';
+      }
+      loading.innerHTML = html;
+      window.scrollTo(0, document.body.scrollHeight);
+    };
+    while(true){
+      const {value, done} = await reader.read();
+      if(done) break;
+      buf += dec.decode(value, {stream:true});
+      let nl;
+      while((nl = buf.indexOf('\n')) >= 0){
+        const line = buf.slice(0, nl); buf = buf.slice(nl+1);
+        if(!line.trim()) continue;
+        const m = JSON.parse(line);
+        if(m.t) text += m.t;
+        if(m.sources) sources = m.sources;
+      }
+      render();
     }
-    loading.innerHTML = html;
+    render();
   }catch(e){
     loading.innerHTML = '<span class="label">assistant</span><span class="err">Error: ' + esc(String(e)) + '</span>';
   }finally{
@@ -264,6 +285,46 @@ def api_ask():
         for d in retrieved
     ]
     return jsonify({"answer": answer, "sources": sources})
+
+
+@app.route("/api/ask_stream", methods=["POST"])
+def api_ask_stream():
+    """Token-streaming variant of /api/ask. Newline-delimited JSON: {"t": text}
+    per piece, optionally {"sources": [...]} (RAG), then {"done": true}."""
+    data = request.get_json(force=True)
+    question = (data.get("question") or "").strip()
+    if not question:
+        return jsonify({"error": "empty question"}), 400
+
+    def gen():
+        stop = threading.Event()
+        with GEN_LOCK:
+            try:
+                if ARGS.no_rag:
+                    for piece in query_direct_stream(
+                            question, model_path=ARGS.model, tokenizer_path=ARGS.tokenizer,
+                            adapter_path=ARGS.adapter, max_new_tokens=ARGS.max_new_tokens,
+                            stop_event=stop):
+                        yield json.dumps({"t": piece}) + "\n"
+                else:
+                    for kind, val in query_rag_stream(
+                            question, model_path=ARGS.model, tokenizer_path=ARGS.tokenizer,
+                            adapter_path=ARGS.adapter, top_k=ARGS.top_k,
+                            max_new_tokens=ARGS.max_new_tokens, stop_event=stop):
+                        if kind == "sources":
+                            yield json.dumps({"sources": [
+                                {"document_name": d.metadata.get("document_name", "?"),
+                                 "page": d.metadata.get("page_range") or d.metadata.get("page_number") or "?",
+                                 "snippet": d.page_content[:200].replace("\n", " ")}
+                                for d in val]}) + "\n"
+                        else:
+                            yield json.dumps({"t": val}) + "\n"
+                yield json.dumps({"done": True}) + "\n"
+            finally:
+                stop.set()  # client disconnected or finished: abort any leftover generation
+
+    return Response(gen(), mimetype="application/x-ndjson",
+                    headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 def main():
